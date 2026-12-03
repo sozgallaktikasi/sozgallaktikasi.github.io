@@ -382,3 +382,25 @@ async function handleHash(){const h=location.hash;if(!h||h.length<8)return;try{i
   else if(h.startsWith('#duel=')){const d=await unpackData(h.slice(6));history.replaceState(null,'',location.pathname);duelOpen(d)}}catch(e){toast("❌ Havola buzilgan yoki to'liq nusxalanmagan")}}
 addEventListener('hashchange',handleHash);
 setTimeout(()=>{leagueTick();if(typeof cur!=='undefined'&&(cur==='home'||!cur))go(cur||'home');handleHash()},50);
+
+/* =========================================================
+   12) AI TUZATISH — har qanday format, xira yoki qo'lda yozilgan rasm matnini tozalash
+   Rasmning o'zi emas, faqat o'qilgan matn AI ga yuboriladi.
+   ========================================================= */
+const OCR_RULES=`You fix OCR output of a photo of an English vocabulary list (printed or HANDWRITTEN, possibly blurry). Translations are in Uzbek (Latin script: o', g', sh, ch, q, x) and sometimes Russian (Cyrillic).
+Rules: fix OCR letter mistakes in English words and translations (e.g. 0->o, rn->m, l->i, broken apostrophes), remove stray symbols, numbering and junk. Never invent words that are not in the input; if a translation is unreadable leave it as best guess. Part of speech: noun, verb, adj, adv, phrase or empty. Put Russian translation in "ru", Uzbek in "uz".`;
+async function aiPolish(r,onStage){if(!navigator.onLine)return r;const C=r.cands||[];
+  const bad=C.filter(c=>c.conf<80).length,needAll=r.mode==='lines'||C.length<3;if(!needAll&&!bad)return r;
+  onStage&&onStage("🤖 AI o'qilgan matndagi xatolarni tuzatmoqda...",.97);
+  if(!needAll){const rows=C.map((c,i)=>`${i+1}. ${c.en} | ${c.pos||''} | ${c.uz||''} | ${c.ru||''}`).join('\n');
+    const j=await aiJSON([{role:'system',content:OCR_RULES+`\nYou get ${C.length} numbered rows "en | pos | uz | ru". Return EXACTLY ${C.length} items in the same order as JSON {"items":[{"en":"","pos":"","uz":"","ru":""}]}.`},{role:'user',content:rows}],{temp:.1,ms:45000});
+    const it=j&&Array.isArray(j.items)?j.items:null;if(!it||it.length!==C.length)return r;
+    const out=C.map((c,i)=>{const x=it[i]||{};const en=norm(x.en||'');if(!en||en.split(' ').length>8)return c;
+      const ch=en!==c.en||String(x.uz||'')!==c.uz;return{...c,en,pos:x.pos||c.pos,uz:String(x.uz||c.uz).toLowerCase().trim(),ru:String(x.ru||c.ru||'').toLowerCase().trim(),conf:ch&&c.conf<80?Math.max(c.conf,72):c.conf,ai:ch}});
+    return{...r,cands:out,ai:true}}
+  const raw=String(r.raw||C.map(c=>c.en+' - '+c.uz).join('\n')).slice(0,6000);if(raw.replace(/\W/g,'').length<6)return r;
+  const j=await aiJSON([{role:'system',content:OCR_RULES+`\nThe layout is unknown (table, list, "word - translation", two columns, arrows, etc). Extract every English word/phrase with its translation. Return JSON {"title":"unit or lesson title if present else empty","items":[{"en":"","pos":"","uz":"","ru":""}]}.`},{role:'user',content:raw}],{temp:.1,ms:45000});
+  const it=j&&Array.isArray(j.items)?j.items:null;if(!it||!it.length)return r;const seen=new Set();
+  const out=it.map(x=>({en:norm(x.en||''),pos:x.pos||'',uz:String(x.uz||'').toLowerCase().trim(),ru:String(x.ru||'').toLowerCase().trim(),conf:75,ai:true})).filter(c=>c.en&&c.en.split(' ').length<=8&&!seen.has(c.en)&&seen.add(c.en));
+  return out.length>=C.length*.7?{...r,cands:out,ai:true,title:r.title||j.title||''}:r}
+const _ocrFile=ocrFile;ocrFile=async(f,st)=>aiPolish(await _ocrFile(f,st),st);
