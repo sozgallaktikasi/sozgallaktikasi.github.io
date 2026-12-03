@@ -114,6 +114,9 @@ function sbErr(e) {
 
 /* ---------- Akkaunt sahifasi ---------- */
 let accTab = 'in';
+/* Parol maydoni + 👁 ko'rsatish/yashirish tugmasi */
+const pwBox = (id, ph, ac, kd) => `<div class="pw-wrap"><input id="${id}" type="password" placeholder="${ph}" autocomplete="${ac}" autocapitalize="off" spellcheck="false" onkeydown="${kd}"><button type="button" class="pw-eye" aria-label="Parolni ko'rsatish" title="Parolni ko'rsatish" onclick="pwToggle('${id}',this)">👁</button></div>`;
+function pwToggle(id, b) { const i = $('#' + id), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁'; b.title = b.ariaLabel = show ? 'Parolni yashirish' : "Parolni ko'rsatish"; i.focus() }
 function syncInfoHTML() {
   const t = syncAt || +localStorage.getItem('sozGalaktikasi_syncAt') || 0;
   const st = { ok: '✅ Sinxronlangan', pending: '⏳ Sinxronlanmoqda...', err: "⚠️ Sinxronlab bo'lmadi (internetni tekshiring)", off: '' }[syncState] || '';
@@ -122,7 +125,7 @@ function syncInfoHTML() {
 VIEWS.account = () => {
   if (!syncOn()) return `<section class="glass sec"><h3>👤 Akkaunt</h3><p class="mut">Akkaunt tizimi tez orada ishga tushadi. Hozircha natijalaringiz shu qurilmada saqlanmoqda.</p></section>`;
   if (recoverMode && sbUser) return `<section class="glass sec acc"><h3>🔑 Yangi parol</h3><p class="mut small">Yangi parolni kiriting (kamida 6 ta belgi).</p>
-    <input id="aP1" type="password" placeholder="Yangi parol" autocomplete="new-password"><button class="btn pk" style="width:100%;margin-top:12px" onclick="accNewPass()">Saqlash</button><div id="aMsg" class="small" style="margin-top:10px"></div></section>`;
+    ${pwBox('aP1','Yangi parol','new-password','')}<button class="btn pk" style="width:100%;margin-top:12px" onclick="accNewPass()">Saqlash</button><div id="aMsg" class="small" style="margin-top:10px"></div></section>`;
   if (sbUser) return `<section class="glass sec acc"><h3>👤 Akkauntim</h3>
     <div class="acc-me"><div class="acc-av">${esc((sbUser.email || '?')[0].toUpperCase())}</div><div><b>${esc(S.profile.name || 'Kosmonavt')}</b><div class="mut small">${esc(sbUser.email || '')}</div></div></div>
     <p class="mut small" style="margin:14px 0 6px">So'zlaringiz, XP, seriya va sozlamalar shu akkauntga bog'langan. Boshqa telefon yoki kompyuterda shu email bilan kiring — hammasi bir xil bo'ladi.</p>
@@ -134,7 +137,7 @@ VIEWS.account = () => {
     <p class="mut small">Akkaunt shart emas — ilova usiz ham to'liq ishlaydi. Lekin akkaunt ochsangiz, natijalaringiz <b>telefon va kompyuterda bir xil</b> bo'ladi va hech qachon yo'qolmaydi.</p>
     <div class="acc-tabs"><button class="${up ? '' : 'on'}" onclick="accTab='in';go('account')">Kirish</button><button class="${up ? 'on' : ''}" onclick="accTab='up';go('account')">Ro'yxatdan o'tish</button></div>
     <input id="aE" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
-    <input id="aP" type="password" placeholder="Parol${up ? ' (kamida 6 ta belgi)' : ''}" autocomplete="${up ? 'new-password' : 'current-password'}" style="margin-top:10px" onkeydown="if(event.key==='Enter')accGo()">
+    ${pwBox('aP', 'Parol' + (up ? ' (kamida 6 ta belgi)' : ''), up ? 'new-password' : 'current-password', "if(event.key==='Enter')accGo()")}
     <button class="btn pk" id="aBtn" style="width:100%;margin-top:12px" onclick="accGo()">${up ? '🚀 Akkaunt ochish' : '🔓 Kirish'}</button>
     ${up ? '' : `<button class="btn ghost sm" style="margin-top:10px" onclick="accForgot()">Parolni unutdingizmi?</button>`}
     <div id="aMsg" class="small" style="margin-top:10px"></div>
@@ -183,7 +186,7 @@ async function accWipe() {
   const st = document.createElement('style');
   st.textContent = `#accBtn{position:relative}#accBtn::after{content:'';position:absolute;right:2px;bottom:2px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg,#0b0820);display:none}
   #accBtn[data-s=ok]::after{display:block;background:#34d399}#accBtn[data-s=pending]::after{display:block;background:#fbbf24}#accBtn[data-s=err]::after{display:block;background:#fb7185}
-  .acc input{width:100%}.acc-tabs{display:flex;gap:6px;margin:14px 0;background:var(--card);padding:4px;border-radius:14px}.acc-tabs button{flex:1;padding:10px;border-radius:10px;background:none;color:inherit;font-weight:700}
+  .acc input{width:100%}.pw-wrap{position:relative;margin-top:10px}.pw-wrap input{padding-right:52px}.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:10px;background:none;border:0;font-size:20px;cursor:pointer;color:inherit}.acc-tabs{display:flex;gap:6px;margin:14px 0;background:var(--card);padding:4px;border-radius:14px}.acc-tabs button{flex:1;padding:10px;border-radius:10px;background:none;color:inherit;font-weight:700}
   .acc-tabs button.on{background:linear-gradient(135deg,#7c5cff,#ec4899);color:#fff}.acc-me{display:flex;gap:12px;align-items:center}.acc-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:linear-gradient(135deg,#22d3ee,#7c5cff);color:#fff}
   .acc-cta{display:flex;align-items:center;gap:12px}.acc-cta p{margin:2px 0 0}`;
   document.head.appendChild(st);
