@@ -2,6 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>So'z Galaktikasi — ingliz so'zlarini o'yin orqali yodlang</title>
 <meta name="theme-color" content="#0b0630">
@@ -140,11 +141,31 @@ nav.bottom .add b{width:44px;height:44px;margin-top:-22px;border-radius:50%;disp
 .drop:hover{background:rgba(124,92,255,.18)}
 .drop .big{font-size:54px}
 .prog{height:10px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#7c5cff);transition:width .3s}
+.cand.ru3{grid-template-columns:28px 1fr 1fr 1fr auto}.cand.low{box-shadow:inset 3px 0 0 #fbbf24;background:rgba(251,191,36,.08)}.cand .pos{font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(124,92,255,.35);margin-left:4px}
+.ask-bg{position:fixed;inset:0;background:rgba(5,3,20,.72);backdrop-filter:blur(6px);z-index:200;display:grid;place-items:center;padding:18px;animation:fadeIn .2s}
+.ask{max-width:420px;width:100%;padding:22px;border-radius:22px;background:linear-gradient(160deg,#1e1450,#120a35);border:1px solid rgba(167,139,250,.35);box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center;animation:askPop .25s}
+.ask .big{font-size:46px}.ask h3{margin:6px 0 8px;justify-content:center}.ask .row{justify-content:center;margin-top:16px}
+@keyframes fadeIn{from{opacity:0}}@keyframes askPop{from{transform:scale(.85);opacity:0}}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.vcard{padding:14px 10px;border-radius:18px;background:var(--card2);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:.2s;color:#fff}
+.vcard:hover{transform:translateY(-2px);border-color:var(--pri2)}.vcard.on{border-color:#4ade80;background:linear-gradient(160deg,#16a34a44,#7c5cff33);box-shadow:0 0 0 3px #4ade8033}
+.vcard .av{font-size:34px;position:relative}.vcard .av i{position:absolute;right:-12px;bottom:-4px;font-size:18px;font-style:normal}.vcard small{font-size:11px}
+.chipbtn{padding:8px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:700;color:var(--mut)}.chipbtn.on{background:var(--pri);color:#fff;border-color:transparent}
+.sp-tabs{flex-wrap:wrap}.sp-tabs button{flex:1 1 auto;font-size:13px;padding:8px 10px}
+.sp-list{display:grid;gap:8px}.sp-item{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid var(--line)}
+.sp-item.pair{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center}
+.sp-top{display:flex;align-items:center;gap:6px}.sp-top .ibtn{width:34px;height:34px;font-size:15px}.ibtn.sm{width:30px;height:30px;font-size:14px;display:inline-grid;vertical-align:middle}
+.sp-st{font-family:Fredoka,sans-serif;font-size:21px;color:#fff}.sp-fo{margin-top:4px;font-size:14px;color:var(--mut)}
+.sp-ex{margin-top:6px;font-size:14px;padding:8px 10px;border-radius:12px;background:rgba(124,92,255,.14);cursor:pointer}
+.acc-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(34,211,238,.18);white-space:nowrap}
+.sp-hero{background:radial-gradient(circle at 90% 0%,#0ea5e955,transparent 50%),radial-gradient(circle at 0% 100%,#d946ef44,transparent 50%),var(--card)}
+@media(max-width:560px){.sp-item.pair{grid-template-columns:1fr 1fr}.sp-top{flex-wrap:wrap}.sp-top>span[style]{display:none}.sp-st{flex:1 1 100%}}
+.ocr-stage{display:flex;gap:12px;align-items:center}.ocr-stage img{max-width:110px;max-height:140px;border-radius:12px;border:1px solid rgba(255,255,255,.15)}
 .cand{display:grid;grid-template-columns:28px 1fr 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:12px;background:rgba(0,0,0,.18);margin-bottom:6px}
 .cand input[type=text]{padding:8px 10px;font-size:15px}
 .cand input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
 .cand .info{font-size:12px;min-width:70px;text-align:right}
-@media(max-width:560px){.cand{grid-template-columns:24px 1fr 1fr}.cand .info{grid-column:2/4;text-align:left}}
+@media(max-width:560px){.cand,.cand.ru3{grid-template-columns:24px 1fr 1fr}.cand .info{grid-column:2/4;text-align:left}.cand .ruIn{grid-column:2/4}}
 .fix{color:var(--gold);font-size:12px}
 /* overlay */
 #ov{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:radial-gradient(900px 600px at 50% 0%,#3b1b8f,transparent 70%),linear-gradient(160deg,#0b0630,#170a45)}
@@ -317,6 +338,7 @@ nav.bottom{bottom:calc(10px + env(safe-area-inset-bottom))}
     <div class="chip" title="Kunlik seriya">🔥 <span id="hStreak">0</span></div>
     <div class="chip hide-m" title="XP">⭐ <span id="hXp">0</span></div>
     <div class="chip" title="Kristallar">💎 <span id="hCoins">0</span></div>
+    <button class="bell" onclick="go('stats')" title="Statistika">📊</button>
     <button class="bell" id="bellBtn" onclick="go('notif')" title="Bildirishnomalar">🔔<span class="badge" id="hBadge" style="display:none">0</span></button>
   </header>
   <main id="view"></main>
@@ -325,8 +347,8 @@ nav.bottom{bottom:calc(10px + env(safe-area-inset-bottom))}
   <button data-v="home" class="on"><b>🏠</b>Asosiy</button>
   <button data-v="games"><b>🎮</b>O'yinlar</button>
   <button data-v="add" class="add"><b>＋</b>Qo'shish</button>
+  <button data-v="speak"><b>🗣️</b>Nutq</button>
   <button data-v="words"><b>📚</b>So'zlar</button>
-  <button data-v="stats"><b>📊</b>Statistika</button>
 </nav>
 <div id="ov">
   <div class="ovh"><button class="btn ghost sm" onclick="G.close()">✕</button><h2 id="gTitle"></h2><div id="gHud"></div></div>
@@ -374,12 +396,12 @@ function freshState(){
   return {
     words:[],wiped2:1,reset3:1,
     profile:{name:'Kosmonavt',xp:0,coins:0,streak:0,best:0,lastActive:null},
-    settings:{rate:1,accent:'us',human:true,voice:'',sound:true,goal:100,remind:true,remindTime:'19:00',notify:false},
+    settings:{rate:1,accent:'us',human:false,voiceChar:'emma',voice:'',sound:true,goal:100,remind:true,remindTime:'19:00',notify:false},
     days:{},notifs:[],ach:{},chal:null,lastRemind:null,best:{}
   };
 }
 function mkWord(o,id){
-  return {id:id||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),en:o.en,uz:o.uz||'',level:o.level||'B1',ipa:o.ipa||'',audio:o.audio||'',audioUs:o.audioUs,audioUk:o.audioUk,def:o.def||'',ex:o.ex||'',added:o.added||Date.now(),
+  return {id:id||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),en:o.en,uz:o.uz||'',ru:o.ru||'',pos:o.pos||'',level:o.level||'B1',ipa:o.ipa||'',audio:o.audio||'',audioUs:o.audioUs,audioUk:o.audioUk,def:o.def||'',ex:o.ex||'',added:o.added||Date.now(),
     srs:{ef:2.5,reps:0,interval:0,due:Date.now(),lapses:0},st:{seen:0,ok:0,bad:0,pron:0}};
 }
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.words){S=freshState();setTimeout(()=>notify('👋',"Xush kelibsiz, kosmonavt!","Birinchi so'zlaringizni qo'shing: daftaringizni rasmga oling yoki qo'lda yozing."),600)}
@@ -387,7 +409,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.
   /* Bir martalik: barcha natijalar 0 dan (so'zlar va sozlamalar saqlanadi) */
   if(!S.reset3){const f=freshState();Object.assign(S,{profile:{...f.profile,name:S.profile?.name||f.profile.name},days:{},notifs:[],ach:{},chal:null,lastRemind:null,best:{},reset3:1});
     S.words.forEach(w=>{w.srs={ef:2.5,reps:0,interval:0,due:Date.now(),lapses:0};w.st={seen:0,ok:0,bad:0,pron:0}})}
-  S.settings=Object.assign(freshState().settings,S.settings);S.best=S.best||{};
+  S.settings=Object.assign(freshState().settings,S.settings);if(!S.v3){S.settings.human=false;S.settings.voiceChar=S.settings.accent==='uk'?'lily':'emma';S.v3=1}S.best=S.best||{};
   S.words=S.words.flatMap(w=>{const ms=splitMeanings(w.uz);if(ms.length<2)return[w];return ms.map((m,i)=>i?Object.assign(mkWord({...w,uz:m}),{added:w.added}):Object.assign(w,{uz:m}))});}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));hdr()}
 function day(k=dkey()){return S.days[k]||(S.days[k]={xp:0,ok:0,bad:0,newW:0,speak:0,speakGood:0,pronSum:0,pronN:0,games:0,flash:0,rain:0})}
@@ -457,15 +479,40 @@ function reminderTick(){if(!S.settings.remind)return;const t=dkey();if(S.lastRem
     if(d.xp<S.settings.goal)notify('⏰',"O'qish vaqti keldi!",`Bugun ${d.xp}/${S.settings.goal} XP. ${due} ta so'z takrorlashni kutmoqda. Seriyangiz 🔥${S.profile.streak} ni yo'qotmang!`,true);save();}}
 
 /* ---------- Ovoz: TTS va effektlar ---------- */
-/* Ovoz: 1) ona tilida so'zlashuvchining haqiqiy yozuvi (Wiktionary audio, dictionaryapi.dev orqali)
-         2) bo'lmasa — brauzerdagi eng tabiiy neyron ovoz (Edge "Natural", Chrome "Google") */
-let voices=[];const loadV=()=>{voices=speechSynthesis.getVoices();try{if(cur==='notif'&&$('#voiceSel')&&$('#voiceSel').options.length<=1)go('notif')}catch(e){}};if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+/* Ovoz: har xil aksent va jinsdagi personajlar.
+   1) Qurilmadagi sifatli (neyron) ovoz — personaj aksenti va jinsiga mos
+   2) Bo'lmasa — Google ovozi (aksent bo'yicha: en-US / en-GB / en-AU / en-IN), erkak personajlar uchun ovoz pastroq qilinadi
+   3) Internet yo'q bo'lsa — istalgan inglizcha ovoz, balandligi (pitch) o'zgartirilib
+   Ixtiyoriy: lug'atdagi ona tilida so'zlashuvchining haqiqiy yozuvi (Wiktionary) */
+let voices=[];const loadV=()=>{voices=speechSynthesis.getVoices();try{if(cur==='notif')$('#vEng')&&($('#vEng').textContent=engineName())}catch(e){}};if('speechSynthesis'in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 const enVoices=()=>voices.filter(v=>/^en/i.test(v.lang));
-function voiceScore(v){const uk=S.settings.accent==='uk',n=v.name;return (uk?/en[-_]GB/i:/en[-_]US/i).test(v.lang)*100+/Natural|Neural|Online/i.test(n)*70+/Google/i.test(n)*45+/Aria|Jenny|Guy|Ava|Andrew|Emma|Brian|Sonia|Ryan|Libby|Samantha|Daniel|Serena|Karen/i.test(n)*15-(/Zira|David|Mark|Hazel|George|Susan|eSpeak/i.test(n)&&!/Natural|Online/i.test(n))*60}
-function bestVoice(){const en=enVoices();return en.find(v=>v.name===S.settings.voice)||en.sort((a,b)=>voiceScore(b)-voiceScore(a))[0]}
-let curAudio=null;const stopAudio=()=>{try{curAudio&&curAudio.pause()}catch(e){}curAudio=null};
-function say(text,rate){if(!('speechSynthesis'in window))return;stopAudio();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const v=bestVoice();
-  u.lang=v?v.lang:(S.settings.accent==='uk'?'en-GB':'en-US');if(v)u.voice=v;u.rate=rate||S.settings.rate;u.pitch=1;speechSynthesis.speak(u)}
+const MALE_RE=/\bMale\b|Guy|Andrew|Brian|Christopher|Eric|Roger|Steffan|Davis|Tony|Jason|David|Mark|\bAlex\b|Fred|Aaron|Ryan|Thomas|Alfie|Elliot|Ethan|Noah|Oliver|George|Daniel|Arthur|William|Darren|Duncan|\bKen\b|Neil|\bTim\b|James|\bLee\b|Prabhat|Ravi|Rishi|Liam|Connor|Mitchell/i;
+const FEMALE_RE=/Female|Jenny|Aria|\bAva\b|Emma|Michelle|\bAna\b|Samantha|Allison|Susan|Zira|Sonia|Libby|Maisie|Hollie|Bella|Hazel|Kate|Serena|Natasha|Annette|Carly|Freya|Elsie|Catherine|Karen|Neerja|Heera|Veena|Isha|Moira|Tessa|Victoria|Fiona|Google US English$/i;
+const VCHARS=[
+ {id:'emma',n:'Emma',fl:'🇺🇸',acc:'us',g:'f',lang:'en-US',d:"Amerika · Nyu-York",hi:"Hi! I'm Emma from New York. Let's learn some English together!"},
+ {id:'jake',n:'Jake',fl:'🇺🇸',acc:'us',g:'m',lang:'en-US',d:"Amerika · Kaliforniya",hi:"Hey, what's up? I'm Jake. Wanna practice with me?"},
+ {id:'lily',n:'Lily',fl:'🇬🇧',acc:'uk',g:'f',lang:'en-GB',d:"Britaniya · London",hi:"Hello, I'm Lily from London. Lovely to meet you!"},
+ {id:'oliver',n:'Oliver',fl:'🇬🇧',acc:'uk',g:'m',lang:'en-GB',d:"Britaniya · Oksford",hi:"Good afternoon. I'm Oliver. Fancy a cup of tea?"},
+ {id:'chloe',n:'Chloe',fl:'🇦🇺',acc:'au',g:'f',lang:'en-AU',d:"Avstraliya · Sidney",hi:"G'day! I'm Chloe from Sydney. No worries, it's easy!"},
+ {id:'jack',n:'Jack',fl:'🇦🇺',acc:'au',g:'m',lang:'en-AU',d:"Avstraliya · Melburn",hi:"G'day, mate! I'm Jack. How ya going?"},
+ {id:'priya',n:'Priya',fl:'🇮🇳',acc:'in',g:'f',lang:'en-IN',d:"Hindiston · Mumbay",hi:"Namaste! I'm Priya from Mumbai. Let's speak English!"}];
+const ACC={us:{fl:'🇺🇸',n:'Amerika'},uk:{fl:'🇬🇧',n:'Britaniya'},au:{fl:'🇦🇺',n:'Avstraliya'},in:{fl:'🇮🇳',n:'Hindiston'}};
+const VCH=id=>VCHARS.find(c=>c.id===(id||S.settings.voiceChar))||VCHARS[0];
+const charFor=(acc,g)=>VCHARS.find(c=>c.acc===acc&&(!g||c.g===g))||VCH();
+const vq=v=>/Natural|Neural|Online/i.test(v.name)*3+/Google/i.test(v.name)*2+/Premium|Enhanced|Siri/i.test(v.name)*2;
+function voiceFor(c){const L=c.lang.toLowerCase();return voices.filter(v=>v.lang.replace('_','-').toLowerCase()===L&&(c.g==='f'?FEMALE_RE.test(v.name)&&!/\bMale\b/.test(v.name.replace(/Female/i,'')):MALE_RE.test(v.name)&&!FEMALE_RE.test(v.name))).sort((a,b)=>vq(b)-vq(a))[0]||null}
+function engineOf(c){const v=voiceFor(c);if(v&&(vq(v)>0||c.g==='m'))return{kind:'device',v};if(navigator.onLine!==false)return{kind:'google'};return{kind:'pitch',v:voices.find(x=>x.lang.replace('_','-')===c.lang)||enVoices()[0]}}
+const engineName=(c=VCH())=>{const e=engineOf(c);return e.kind==='device'?`${e.v.name}`:e.kind==='google'?`Google ovozi (${c.lang}${c.g==='m'?', pastlatilgan':''})`:`${e.v?.name||'—'} (oflayn)`};
+let curAudio=null,spkTok=0;const stopAudio=()=>{try{curAudio&&curAudio.pause()}catch(e){}curAudio=null};
+function utter(text,v,lang,rate,pitch){return new Promise(res=>{if(!('speechSynthesis'in window))return res();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=lang;u.rate=rate;u.pitch=pitch;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.max(4000,text.length*160/rate))})}
+function gtts(text,c,rate){return new Promise(res=>{const a=new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${c.lang}&q=${encodeURIComponent(text.slice(0,195))}`);curAudio=a;
+  const m=c.g==='m';try{a.preservesPitch=!m;a.mozPreservesPitch=!m;a.webkitPreservesPitch=!m}catch(e){}a.playbackRate=Math.max(.5,(m?.85:1)*(rate>=1?1:rate+.1));a.onended=()=>res('ok');a.onerror=()=>res('err');a.play().catch(()=>res('err'))})}
+/* speak(matn,{rate,ch}) — tanlangan personaj (yoki ch) ovozida gapiradi; tugagach Promise qaytadi */
+async function speak(text,o={}){const tok=++spkTok;stopAudio();try{speechSynthesis.cancel()}catch(e){}const c=VCH(o.ch),rate=o.rate||S.settings.rate||1,e=engineOf(c);
+  if(e.kind==='device')return utter(text,e.v,c.lang,rate,1);
+  if(e.kind==='google'){const r=await gtts(text,c,rate);if(r!=='err'||tok!==spkTok)return}
+  const v=voices.find(x=>x.lang.replace('_','-')===c.lang)||voiceFor({...c,g:c.g==='f'?'m':'f'})||enVoices()[0];return utter(text,v,c.lang,rate,c.g==='m'?.72:1.25)}
+function say(text,rate,ch){return speak(text,{rate,ch})}
 function applyDict(w,d){if(!Array.isArray(d)||!d[0])return false;const ph=d.flatMap(x=>x.phonetics||[]);const a=re=>ph.find(p=>p.audio&&re.test(p.audio))?.audio||'';
   w.audioUs=a(/-us\.mp3/i);w.audioUk=a(/-uk\.mp3/i);w.audio=w.audioUs||w.audioUk||a(/./)||w.audio||'';
   const uk=ph.find(p=>p.text&&p.audio&&/-uk\./.test(p.audio))?.text,us=ph.find(p=>p.text&&p.audio&&/-us\./.test(p.audio))?.text;
@@ -473,17 +520,19 @@ function applyDict(w,d){if(!Array.isArray(d)||!d[0])return false;const ph=d.flat
   for(const m of d[0].meanings||[])for(const df of m.definitions||[]){if(!w.def)w.def=`(${m.partOfSpeech}) ${df.definition}`;if(!w.ex&&df.example)w.ex=df.example}return true}
 async function fetchHuman(w,ms=2500){if(w.audioUs!==undefined||w.en.includes(' '))return;const d=await getJSON(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(w.en)}`,ms);
   if(d===null&&!navigator.onLine)return;if(!applyDict(w,d)){w.audioUs='';w.audioUk=''}save()}
-const humanSrc=w=>S.settings.accent==='uk'?(w.audioUk||w.audioUs||w.audio):(w.audioUs||w.audioUk||w.audio);
-async function sayW(w,slow){if(!w)return;if(S.settings.human!==false){await fetchHuman(w);const src=humanSrc(w);
-    if(src){stopAudio();speechSynthesis.cancel();const a=new Audio(src);curAudio=a;a.preservesPitch=true;a.playbackRate=slow?.7:1;return a.play().catch(()=>say(w.en,slow?.7:undefined))}}
-  say(w.en,slow?.7:undefined)}
+const humanSrc=w=>VCH().acc==='uk'?(w.audioUk||w.audioUs||w.audio):(w.audioUs||w.audioUk||w.audio);
+async function playHuman(w,slow){await fetchHuman(w);const src=humanSrc(w);if(!src){toast("Bu so'zning asl yozuvi topilmadi");return say(w.en,slow?.7:undefined)}
+  stopAudio();speechSynthesis.cancel();const a=new Audio(src);curAudio=a;a.preservesPitch=true;a.playbackRate=slow?.7:1;return a.play().catch(()=>say(w.en,slow?.7:undefined))}
+async function sayW(w,slow){if(!w)return;if(S.settings.human===true&&!w.en.includes(' ')){await fetchHuman(w);if(humanSrc(w))return playHuman(w,slow)}return say(w.en,slow?.7:undefined)}
+function pickVoice(id){S.settings.voiceChar=id;const c=VCH();S.settings.accent=c.acc==='uk'?'uk':'us';save();$$('.vcard').forEach(b=>b.classList.toggle('on',b.dataset.id===id));const e=$('#vEng');if(e)e.textContent=engineName();speak(c.hi)}
+const voiceCards=(sel=S.settings.voiceChar,on="pickVoice")=>`<div class="vgrid">${VCHARS.map(c=>`<button class="vcard ${c.id===sel?'on':''}" data-id="${c.id}" onclick="${on}('${c.id}')"><span class="av">${c.g==='f'?'👩':'👨'}<i>${c.fl}</i></span><b>${c.n}</b><small>${c.d}</small><small class="mut">${c.g==='f'?'ayol':'erkak'} ovozi</small></button>`).join('')}</div>`;
 let AC;function tone(fs,dur=.12,type='sine',vol=.07){if(!S.settings.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);t+=dur*.75})}catch(e){}}
 const sfx={ok:()=>tone([660,990]),bad:()=>tone([220,150],.18,'square',.04),win:()=>tone([523,659,784,1047],.16,'triangle'),tap:()=>tone([520],.05,'sine',.04)};
 
 /* ---------- Nutqni aniqlash va talaffuz baholash ---------- */
 let curRec=null;
 function listen(){return new Promise((res,rej)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return rej('unsupported');
-  speechSynthesis.cancel();stopAudio();const r=new SR();curRec=r;r.lang='en-US';r.maxAlternatives=5;r.interimResults=false;r.continuous=false;let done=false;
+  speechSynthesis.cancel();stopAudio();const r=new SR();curRec=r;r.lang=VCH().acc==='uk'?'en-GB':VCH().acc==='au'?'en-AU':VCH().acc==='in'?'en-IN':'en-US';r.maxAlternatives=5;r.interimResults=false;r.continuous=false;let done=false;
   r.onresult=e=>{done=true;res([...e.results[0]].map(a=>({t:a.transcript.trim(),c:a.confidence})))};
   r.onerror=e=>{done=true;rej(e.error)};r.onend=()=>{curRec=null;if(!done)res([])};try{r.start()}catch(e){rej('busy')}})}
 function stopListen(){try{curRec&&curRec.abort()}catch(e){}curRec=null}
@@ -540,26 +589,189 @@ async function analyze(raw,uz){let en=norm(raw);const out={en,orig:en,uz:uz||'',
   return out}
 /* Bir nechta ma'no: ; , / | • yoki "1) ... 2) ..." bilan ajratilgan bo'lsa — har biri alohida kartochka.
    Apostrof (') ajratuvchi EMAS: o'zbekcha o', g' harflarida ishlatiladi. */
-const splitMeanings=s=>{const seen=new Set();return String(s||'').split(/\s*(?:[;,\/|•]|\s\d+[.)])\s*/).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
+/* "diqqat, xotira, tafakkur kabi aqliy qobiliyatlar" — bu bitta izoh, bo'linmaydi (kabi / va / uzun qism) */
+const splitMeanings=s=>{const seen=new Set();s=String(s||'');const parts=s.split(/,/);const sentence=/\s(kabi|va|yoki|uchun)\s/i.test(s)||(parts.length>1&&parts.some(p=>p.trim().split(/\s+/).length>3)&&!/\d\)/.test(s));
+  return (' '+s).split(sentence?/\s*(?:[;|•]|\s\d+[.)])\s*/:/\s*(?:[;,\/|•]|\s\d+[.)])\s*/).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 function addWord(a){const out=[];if(!a.en)return out;const ms=splitMeanings(a.uz);
   for(const uz of ms.length?ms:['']){const same=S.words.filter(w=>w.en===a.en);
     if(same.some(w=>(w.uz||'').toLowerCase()===uz.toLowerCase()))continue;
-    const blank=same.find(w=>!w.uz);if(blank&&uz){blank.uz=uz;continue}
+    const blank=same.find(w=>!w.uz);if(blank&&uz){blank.uz=uz;if(a.ru)blank.ru=a.ru;continue}
     if(!uz&&same.length)continue;
     const w=mkWord({...a,uz});S.words.push(w);day().newW++;out.push(w)}
   if(out.length){touch();addXP(3*out.length);checkAch()}save();return out}
 
-/* ---------- OCR (rasmdan so'z) ---------- */
+/* =========================================================
+   PRO OCR: rasmdan so'z o'qish
+   1) Rasmni kattalashtirish  2) Qiyshayishni to'g'rilash (deskew)
+   3) Soya/yorug'likka chidamli moslashuvchan binarizatsiya (Bradley)
+   4) Jadval chiziqlarini o'chirish  5) Tesseract (eng+rus)
+   6) So'z koordinatalari bo'yicha ustun va qatorlarni tiklash
+   7) So'z turkumi (N, A, V), ko'p qatorli katak, lotin/kirill tozalash
+   ========================================================= */
 function loadScript(src){return new Promise((res,rej)=>{if([...document.scripts].some(s=>s.src===src))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function prepImage(file){const img=await createImageBitmap(file);const sc=Math.min(1,2200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
-  const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=Math.max(0,Math.min(255,(g-128)*1.5+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return c}
-const STOP=new Set('the a an of to and or in on at is are was be it for by with as this that from'.split(' '));
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+let ocrWorker=null,ocrLangs='',ocrLog=null;
+async function getOCR(langs){await loadScript(TESS);if(ocrWorker&&ocrLangs===langs)return ocrWorker;if(ocrWorker)try{await ocrWorker.terminate()}catch(e){}
+  ocrWorker=await Tesseract.createWorker(langs,1,{logger:m=>ocrLog&&ocrLog(m)});ocrLangs=langs;return ocrWorker}
+async function loadBitmap(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){return await createImageBitmap(file)}}
+function otsu(g){const h=new Float64Array(256);for(let i=0;i<g.length;i++)h[g[i]]++;const N=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,best=0,t=128;
+  for(let i=0;i<256;i++){wB+=h[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*h[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;t=i}}return t}
+function grayOf(img,w,h,angle=0){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
+  x.translate(w/2,h/2);x.rotate(-angle*Math.PI/180);x.drawImage(img,-w/2,-h/2,w,h);const d=x.getImageData(0,0,w,h).data;const g=new Uint8ClampedArray(w*h);
+  for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000;return g}
+function estimateSkew(g,w,h){const t=otsu(g)*.85;const pts=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(g[y*w+x]<t)pts.push(x-w/2,y-h/2);if(pts.length<200)return 0;
+  const score=a=>{const r=a*Math.PI/180,s=Math.sin(r),c=Math.cos(r),bins=new Float32Array(h*2+4);for(let i=0;i<pts.length;i+=2){const yy=Math.round(pts[i+1]*c+pts[i]*s+h);if(yy>=0&&yy<bins.length)bins[yy]++}let v=0;for(const b of bins)v+=b*b;return v};
+  let best=0,bs=-1;for(let a=-8;a<=8;a+=.5){const s=score(a);if(s>bs){bs=s;best=a}}const c0=best;for(let a=c0-.5;a<=c0+.5;a+=.1){const s=score(a);if(s>bs){bs=s;best=a}}return Math.abs(best)<.15?0:best}
+function bradley(g,w,h){const S2=Math.max(16,Math.round(Math.max(w,h)/45))>>1,T=.17;const I=new Uint32Array((w+1)*(h+1));
+  for(let y=1;y<=h;y++){let row=0;for(let x=1;x<=w;x++){row+=g[(y-1)*w+x-1];I[y*(w+1)+x]=I[(y-1)*(w+1)+x]+row}}
+  const out=new Uint8ClampedArray(w*h);for(let y=0;y<h;y++){const y0=Math.max(0,y-S2),y1=Math.min(h-1,y+S2);for(let x=0;x<w;x++){const x0=Math.max(0,x-S2),x1=Math.min(w-1,x+S2);
+    const cnt=(x1-x0+1)*(y1-y0+1),sum=I[(y1+1)*(w+1)+x1+1]-I[y0*(w+1)+x1+1]-I[(y1+1)*(w+1)+x0]+I[y0*(w+1)+x0];out[y*w+x]=g[y*w+x]*cnt<=sum*(1-T)?0:255}}return out}
+/* --- Matnni tozalash: lotin/kirill, apostrof, so'z turkumi --- */
+const CYR2LAT={'А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','У':'Y','а':'a','е':'e','о':'o','р':'p','с':'c','х':'x','у':'y','к':'k','м':'m','т':'t','і':'i','І':'I'};
+const LAT2CYR=Object.fromEntries(Object.entries(CYR2LAT).filter(([c])=>!/[іІ]/.test(c)).map(([c,l])=>[l,c]));
+const UNIQ_CYR=/[БбГгДдЁёЖжЗзИиЙйЛлПпФфЦцЧчШшЩщЪъЫыЬьЭэЮюЯявнўқғҳЎҚҒҲ]/;
+function fixScript(word){if(UNIQ_CYR.test(word))return[...word].map(ch=>LAT2CYR[ch]||ch).join('');return[...word].map(ch=>CYR2LAT[ch]||ch).join('')}
+const fixWords=s=>s.split(/(\s+)/).map(fixScript).join('');
+const POSMAP={n:'noun',noun:'noun',a:'adj',adj:'adj',adjective:'adj',v:'verb',verb:'verb',adv:'adv',adverb:'adv',phr:'phrase',phrase:'phrase',prep:'prep',pron:'pron',conj:'conj',idiom:'idiom'};
+const POSUZ={noun:'ot',adj:'sifat',verb:"fe'l",adv:'ravish',phrase:'ibora',prep:"ko'makchi",pron:'olmosh',conj:"bog'lovchi",idiom:'idioma'};
+function cleanEn(s){let pos='';s=fixWords(String(s||''));
+  s=s.replace(/[\(\[\{]\s*(noun|adjective|adverb|verb|phrase|idiom|adj|adv|phr|prep|pron|conj|n|a|v)\s*\.?\s*[\)\]\}]?/ig,(m,p)=>{pos=POSMAP[p.toLowerCase()]||pos;return ' '});
+  s=s.replace(/\s\(?(n|a|v|adj|adv)\)\s*$/i,(m,p)=>{pos=POSMAP[p.toLowerCase()]||pos;return ''});
+  s=s.replace(/^[\s\d|.,)\]:;-]+/,'').replace(/[^A-Za-z' -]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/^[-' ]+|[-' ]+$/g,'');return{en:s,pos}}
+function cleanTr(s){s=fixWords(String(s||'')).replace(/[’‘`´ʻʼ′]/g,"'").replace(/(^|[^a-z])0'/gi,"$1o'").replace(/([a-z])0([a-z])/gi,'$1o$2');
+  s=s.replace(/\s+[\d=~—–\-]{1,2}$/,'').replace(/\s+[^\s\d()]$/,'').replace(/\s*(\d+)\s*\)\s*/g,' $1) ').replace(/[|_«»"]/g,' ').replace(/\s+/g,' ').trim().replace(/[.,;:]+$/,'').replace(/^[\-–—:=]+\s*/,'');return s.toLowerCase()}
+/* Tarjimani o'zbekcha va ruschaga ajratish (o'zbek kirill harflari ў қ ғ ҳ bo'lsa — o'zbekcha) */
+/* O'zbekcha OCR xatolarini tuzatish (o/q, ij, ikki unli orasida) */
+const uzFix=s=>s.replace(/\b[l1|][ij](?=t[aeiou])/g,'ij').replace(/([aeiu])o([aeiu])/g,'$1q$2').replace(/oo(?=[lkstr])/g,'oq').replace(/\bo'([a-z])/g,"o'$1");
+function splitLangs(tr){const uz=[],ru=[];String(tr||'').split(/\s*[;,\/]\s*/).forEach(p=>{p=p.trim();if(!p)return;
+  const cyr=(p.match(/[а-яёўқғҳ]/gi)||[]).length,lat=(p.match(/[a-z]/gi)||[]).length;(cyr>lat&&!/[ўқғҳ]/i.test(p)?ru:uz).push(cyr>lat?p:uzFix(p))});return{uz:uz.join(', '),ru:ru.join(', ')}}
+
+/* --- So'z koordinatalaridan jadvalni tiklash --- */
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:0};
+const HEAD=/^(english|word|words|so'?z|so'?zlar|vocabulary|translation|tarjima|tarjimasi|ma'?nosi|перевод|слово|№|no)$/i;
+function parseTable(words,W){words=words.filter(w=>w.text&&/[\p{L}\d]/u.test(w.text)&&w.confidence>15);if(words.length<6)return null;
+  const yc=w=>(w.bbox.y0+w.bbox.y1)/2,xc=w=>(w.bbox.x0+w.bbox.x1)/2;const Hm=med(words.map(w=>w.bbox.y1-w.bbox.y0))||20;
+  const rows=[];[...words].sort((a,b)=>yc(a)-yc(b)).forEach(w=>{const r=rows[rows.length-1];if(r&&Math.abs(yc(w)-r.y)<Hm*.62){r.ws.push(w);r.y+=(yc(w)-r.y)/r.ws.length}else rows.push({y:yc(w),ws:[w]})});
+  const minX=Math.min(...words.map(w=>w.bbox.x0)),maxX=Math.max(...words.map(w=>w.bbox.x1));const cov=new Uint16Array(maxX+2);
+  words.forEach(w=>{if(w.bbox.x1-w.bbox.x0>(maxX-minX)*.5)return;for(let x=w.bbox.x0;x<=w.bbox.x1;x++)cov[x]++});
+  const lo=Math.round(minX+(maxX-minX)*.22),hi=Math.round(minX+(maxX-minX)*.78);let mv=1e9;for(let x=lo;x<=hi;x++)mv=Math.min(mv,cov[x]);
+  let bestS=lo,bestL=0;for(let x=lo;x<=hi;){if(cov[x]<=mv+1){let e=x;while(e<=hi&&cov[e]<=mv+1)e++;if(e-x>bestL){bestL=e-x;bestS=x}x=e}else x++}
+  const split=bestS+bestL/2;
+  rows.forEach(r=>{r.ws.sort((a,b)=>a.bbox.x0-b.bbox.x0);r.L=r.ws.filter(w=>xc(w)<split);r.R=r.ws.filter(w=>xc(w)>=split);r.cross=r.ws.some(w=>w.bbox.x0<split-Hm*.4&&w.bbox.x1>split+Hm*.4)});
+  const both=rows.filter(r=>r.L.length&&r.R.length).length;if(both<Math.max(3,rows.length*.3))return null;
+  const txt=a=>a.map(w=>w.text).join(' ').trim();const out=[];let started=false;
+  for(const r of rows){if(r.cross)continue;const Ltxt=txt(r.L).replace(/^[\s|]*\d{1,3}\s*[.,)]?\s*/,'');const {en,pos}=cleanEn(Ltxt);const tr=txt(r.R);const conf=Math.min(...r.ws.map(w=>w.confidence));
+    if(HEAD.test(en)||HEAD.test(norm(tr))){started=true;continue}
+    if(!en||en.length<2){if(tr&&out.length&&started!==null){const last=out[out.length-1];last.tr+=' '+tr;last.conf=Math.min(last.conf,conf)}continue}
+    if(!tr&&!r.L.length)continue;started=true;out.push({en,pos,tr,conf})}
+  return out.length>=2?{rows:out,split}:null}
+/* Oddiy matn (qatorma-qator) — "apple - olma", "apple: olma" yoki faqat so'zlar */
+const STOP=new Set('the a an of to and or in on at is are was be it for by with as this that from unit english translation'.split(' '));
 function parseList(text){const seen=new Set(),out=[];
-  text.split(/\r?\n/).forEach(line=>{line=line.replace(/^\s*[\d]+[\.\)\-:]?\s*/,'').replace(/[|_•·*]/g,' ').trim();if(!line)return;
-    const m=line.match(/^([A-Za-z][A-Za-z' ]{0,38}?[A-Za-z])\s*(?:\(.*?\)|\[.*?\]|\/.*?\/)?\s*[-–—:=]+\s*(.+)$/);
-    if(m){const en=norm(m[1]);if(en&&!seen.has(en)){seen.add(en);out.push({en,uz:m[2].trim().replace(/\s+/g,' ').slice(0,60)})}return}
-    (line.match(/[A-Za-z][A-Za-z'-]+/g)||[]).forEach(t=>{const en=norm(t);if(en.length>2&&!STOP.has(en)&&!seen.has(en)){seen.add(en);out.push({en,uz:''})}})});
-  return out.slice(0,80)}
+  text.split(/\r?\n/).forEach(line=>{line=fixWords(line).replace(/^\s*[\d]+[\.\)\-:]?\s*/,'').replace(/[|_•·*]/g,' ').trim();if(!line)return;
+    const m=line.match(/^([A-Za-z][A-Za-z' ]{0,38}?[A-Za-z](?:\s*\([A-Za-z.]{1,10}\))?)\s*[-–—:=\t]+\s*(.+)$/);
+    if(m){const {en,pos}=cleanEn(m[1]);if(en&&!seen.has(en)){seen.add(en);out.push({en,pos,tr:m[2],conf:90})}return}
+    (line.match(/[A-Za-z][A-Za-z'-]+/g)||[]).forEach(t=>{const en=norm(t);if(en.length>2&&!STOP.has(en)&&!seen.has(en)){seen.add(en);out.push({en,pos:'',tr:'',conf:90})}})});
+  return out.slice(0,120)}
+/* --- Jadval panjarasini (chiziqlarni) topish: har bir katakni alohida o'qish uchun --- */
+function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Array(W);
+  for(let x=1;x<W-1;x++){let run=0;for(let y=0;y<=H;y++){const d=y<H&&(B[y*W+x]===0||B[y*W+x-1]===0||B[y*W+x+1]===0);if(d)run++;else{if(run>=minV)vs[x]+=run;run=0}}}
+  const R=20,Sm=new Float32Array(W);let acc=0;for(let x=0;x<W;x++){acc+=vs[x];if(x-2*R-1>=0)acc-=vs[x-2*R-1];if(x-R>=0)Sm[x-R]=acc}
+  const thr=H*.28,peaks=[];for(let x=1;x<W-1;x++)if(Sm[x]>=thr&&Sm[x]>=Sm[x-1]&&Sm[x]>=Sm[x+1]){if(peaks.length&&x-peaks[peaks.length-1].x<35){if(Sm[x]>peaks[peaks.length-1].s)peaks[peaks.length-1]={x,s:Sm[x]}}else peaks.push({x,s:Sm[x]})}
+  if(peaks.length<3)return null;
+  const bands=[];for(let i=0;i<peaks.length-1;i++){const a=peaks[i].x,b=peaks[i+1].x;if(b-a>W*.1)bands.push({xa:a,xb:b})}if(bands.length<2)return null;
+  const two=[...bands].sort((p,q)=>(q.xb-q.xa)-(p.xb-p.xa)).slice(0,2).sort((p,q)=>p.xa-q.xa);
+  // Gorizontal chiziqlar: tor bo'laklarda topib, bo'lakdan-bo'lakka kuzatib, har bir chiziqqa alohida to'g'ri chiziq (y=a+bx) moslash
+  const X0=two[0].xa,X1=two[1].xb,S=44,pts=[];
+  for(let xs=X0+14;xs+S<=X1-14;xs+=S){const prof=new Uint16Array(H);for(let y=8;y<H-8;y++){let c=0;for(let x=xs;x<xs+S;x++){const i=y*W+x,m=Math.min(G[i-W],G[i],G[i+W]);if(m+8<G[i-7*W]&&m+8<G[i+7*W])c++}prof[y]=c}
+    const ys=[];for(let y=2;y<H-2;y++)if(prof[y]>=S*.7&&prof[y]>=prof[y-1]&&prof[y]>=prof[y+1]){if(ys.length&&y-ys[ys.length-1]<8){if(prof[y]>prof[ys[ys.length-1]])ys[ys.length-1]=y}else ys.push(y)}pts.push({x:xs+S/2,ys})}
+  const N=pts.length;if(N<4)return null;const used=pts.map(p=>p.ys.map(()=>false)),lines=[];
+  for(let s=0;s<N;s++)for(let k=0;k<pts[s].ys.length;k++){if(used[s][k])continue;used[s][k]=true;const ch=[[pts[s].x,pts[s].ys[k]]];let slope=0;
+    for(let t=s+1;t<N;t++){const [lx,ly]=ch[ch.length-1];const pred=ly+slope*(pts[t].x-lx);let bi=-1,bd=1e9;pts[t].ys.forEach((y,j)=>{if(used[t][j])return;const d=Math.abs(y-pred);if(d<bd){bd=d;bi=j}});
+      if(bi>=0&&bd<=6){used[t][bi]=true;ch.push([pts[t].x,pts[t].ys[bi]]);const q=ch[Math.max(0,ch.length-6)];slope=ch.length>1?(ch[ch.length-1][1]-q[1])/(ch[ch.length-1][0]-q[0]||1):0}else if(pts[t].x-lx>S*5)break}
+    if(ch.length>=Math.max(4,N*.4))lines.push(fitCurve(ch))}
+  const xm=(X0+X1)/2,at=(l,x)=>l.f(x);lines.sort((p,q)=>at(p,xm)-at(q,xm));const L=[];lines.forEach(l=>{if(L.length&&at(l,xm)-at(L[L.length-1],xm)<14)return;L.push(l)});if(L.length<4)return null;
+  // Har bir qator uchun vertikal chiziqlarni aniq topish (ular ham qiya bo'lishi mumkin)
+  const vIn=(xa,xb,yt,yb)=>{let bx=-1,bc=-1;const y0=Math.round(yt)+5,y1=Math.round(yb)-5;for(let x=Math.max(9,xa);x<=Math.min(W-10,xb);x++){let c=0;for(let y=y0;y<y1;y++){const i=y*W+x,m=Math.min(G[i-1],G[i],G[i+1]);if(m+8<G[i-8]&&m+8<G[i+8])c++}if(c>bc){bc=c;bx=x}}return bc>(y1-y0)*.6?bx:-1};
+  const vAt=(xg,yt,yb)=>vIn(xg-28,xg+28,yt,yb);
+  const rows=[];for(let i=0;i<L.length-1;i++){const T=L[i],Bo=L[i+1];const yt=at(T,xm),yb=at(Bo,xm);if(yb-yt<16)continue;
+    const v1=vAt(two[0].xb,yt,yb);if(v1<0)continue;const v0=vAt(two[0].xa,yt,yb),v2=vAt(two[1].xb,yt,yb);const l0=v0<0?two[0].xa:v0,vn=vIn(l0+15,l0+Math.round((v1-l0)*.28),yt,yb);rows.push({T,B:Bo,v:[vn>0?vn:l0,v1,v2<0?two[1].xb:v2]})}
+  return rows.length>=2?{en:two[0],tr:two[1],rows}:null}
+/* Nuqtalarga egri chiziq (y=a+bu+cu²) moslash — sahifa bukilgan bo'lsa ham */
+function fitCurve(ch){const n=ch.length,mx=ch.reduce((q,p)=>q+p[0],0)/n;const U=ch.map(p=>(p[0]-mx)/1000),Y=ch.map(p=>p[1]);
+  const M=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];U.forEach((u,i)=>{const r=[1,u,u*u];for(let j=0;j<3;j++){for(let k=0;k<3;k++)M[j][k]+=r[j]*r[k];M[j][3]+=r[j]*Y[i]}});
+  if(n<7){M[2]=[0,0,1,0];M[0][2]=M[1][2]=0}
+  for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i]||1e-9;for(let j=0;j<3;j++)if(j!==i){const f=M[j][i]/d;for(let k=i;k<4;k++)M[j][k]-=f*M[i][k]}}
+  const c=[M[0][3]/(M[0][0]||1e-9),M[1][3]/(M[1][1]||1e-9),M[2][3]/(M[2][2]||1e-9)];const f=x=>{const u=(x-mx)/1000;return c[0]+c[1]*u+c[2]*u*u};f.slope=c[1]/1000;return{f,b:c[1]/1000}}
+/* Katakni qiya chiziqlar orasidan "to'g'rilab" olish */
+function warpCell(G,W,H,c){const w=Math.max(1,c.x1-c.x0),ts=[],bs=[];for(let i=0;i<w;i++){const x=c.x0+i;ts.push(c.fT(x)+c.pad);bs.push(c.fB(x)-c.pad)}
+  const h=Math.max(1,Math.round(bs.reduce((q,v,i)=>q+v-ts[i],0)/w));const px=new Array(w*h);
+  for(let i=0;i<w;i++){const x=c.x0+i;for(let j=0;j<h;j++){const y=ts[i]+(bs[i]-ts[i])*(j+.5)/h,y0=Math.max(0,Math.min(H-2,Math.floor(y))),f=y-y0;px[j*w+i]=G[y0*W+x]*(1-f)+G[(y0+1)*W+x]*f}}return{w,h,px}}
+/* Kataklarni bitta ustun-rasmga terish (har katak orasida bo'sh joy) */
+function composeCells(G,W,H,cells){const gap=36,pad=10;cells=cells.map(c=>c.fT?warpCell(G,W,H,c):(()=>{const w=c.x1-c.x0,h=c.y1-c.y0,px=[];for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)px.push(G[(c.y0+y)*W+c.x0+xx]);return{w,h,px}})());
+  const CW=Math.max(...cells.map(c=>c.w))+2*pad;let CH=gap;cells.forEach(c=>CH+=c.h+gap);
+  const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const x=cv.getContext('2d');const id=x.createImageData(CW,CH);id.data.fill(255);const map=[];let oy=gap;
+  for(const c of cells){const {w,h,px}=c;if(w<5||h<5){map.push([oy,oy]);continue}
+    const sorted=[...px].sort((a,b)=>a-b),lo=sorted[Math.floor(px.length*.02)],hi=sorted[Math.floor(px.length*.9)],k=255/Math.max(30,hi-lo);const th=(lo+hi)/2;
+    const dark=(yy,xx)=>px[yy*w+xx]<th;
+    // katak chetidagi qoldiq chiziqlarni oqartirish
+    for(let xx=0;xx<w;xx++)if(xx<14||xx>w-15){let cnt=0;for(let y=0;y<h;y++)if(dark(y,xx))cnt++;if(cnt>h*.55)for(let y=0;y<h;y++)px[y*w+xx]=255}
+    for(let y=0;y<h;y++)if(y<h*.22||y>h*.78){let cnt=0;for(let xx=0;xx<w;xx++)if(dark(y,xx))cnt++;if(cnt>w*.5)for(let xx=0;xx<w;xx++)px[y*w+xx]=255}
+    for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const v=Math.max(0,Math.min(255,(px[y*w+xx]-lo)*k)),j=((oy+y)*CW+pad+xx)*4;id.data[j]=id.data[j+1]=id.data[j+2]=v}
+    map.push([oy,oy+h]);oy+=h+gap}
+  x.putImageData(id,0,0);return{canvas:cv,map}}
+const wordsOf=d=>d.words&&d.words.length?d.words:(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
+function cellTexts(words,map){const out=map.map(()=>[]);words.forEach(w=>{if(!w.text||!w.text.trim())return;const yc=(w.bbox.y0+w.bbox.y1)/2;const i=map.findIndex(([a,b])=>yc>=a-8&&yc<=b+8);if(i>=0)out[i].push(w)});
+  return out.map(ws=>{ws.sort((a,b)=>Math.abs(a.bbox.y0-b.bbox.y0)>12?a.bbox.y0-b.bbox.y0:a.bbox.x0-b.bbox.x0);return{text:ws.map(w=>w.text).join(' ').trim(),conf:ws.length?Math.min(...ws.map(w=>w.confidence)):0,words:ws}})}
+/* Ruscha bormi: bir xil katakni rus modeli bilan ham o'qib, ishonchliroq so'zni tanlash */
+function mergeRu(eng,rus){return eng.map((c,i)=>{const r=rus[i];if(!r||!r.words.length)return c;
+  const ws=c.words.map(w=>{const o=r.words.find(v=>Math.min(w.bbox.x1,v.bbox.x1)-Math.max(w.bbox.x0,v.bbox.x0)>Math.min(w.bbox.x1-w.bbox.x0,v.bbox.x1-v.bbox.x0)*.5&&Math.abs(w.bbox.y0-v.bbox.y0)<20);
+    return o&&UNIQ_CYR.test(o.text)&&o.confidence>w.confidence+8?{...o}:w});
+  const rOnly=r.words.length&&r.words.filter(v=>UNIQ_CYR.test(v.text)).length>=r.words.length*.6&&r.conf>c.conf+15;
+  const use=rOnly?r.words:ws;return{text:use.map(w=>w.text).join(' ').trim(),conf:Math.min(...use.map(w=>w.confidence)),words:use}})}
+async function ocrGrid(img,sc,angle,onStage){const W=Math.round(img.width*sc),H=Math.round(img.height*sc);const G=grayOf(img,W,H,angle);const B=bradley(G,W,H);
+  const grid=detectGrid(B,W,H,G);if(!grid)return null;onStage(`📐 Jadval topildi: ${grid.rows.length} qator. Har bir katak alohida o'qilmoqda...`,.3);
+  const pad=Math.round(1.6*sc)+2,ln=l=>l.f,mk=(r,i)=>({x0:Math.round(r.v[i]+pad+2),x1:Math.round(r.v[i+1]-pad-2),fT:ln(r.T),fB:ln(r.B),pad});
+  const enC=composeCells(G,W,H,grid.rows.map(r=>mk(r,0))),trC=composeCells(G,W,H,grid.rows.map(r=>mk(r,1)));
+  const wk=await getOCR('eng');await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Inglizcha ustun o'qilmoqda... ${Math.round(m.progress*100)}%`,.35+m.progress*.2)};const dE=(await wk.recognize(enC.canvas)).data;
+  ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Tarjima ustuni o'qilmoqda... ${Math.round(m.progress*100)}%`,.55+m.progress*.2)};const dT=(await wk.recognize(trC.canvas)).data;
+  const en=cellTexts(wordsOf(dE),enC.map);let tr=cellTexts(wordsOf(dT),trC.map);
+  try{const wr=await getOCR2('rus');await wr.setParameters({tessedit_pageseg_mode:'6'});ocrLog2=m=>{if(m.status==='recognizing text')onStage(`🇷🇺 Ruscha tarjima bor-yo'qligi tekshirilmoqda... ${Math.round(m.progress*100)}%`,.75+m.progress*.2)};
+    const dR=(await wr.recognize(trC.canvas)).data;tr=mergeRu(tr,cellTexts(wordsOf(dR),trC.map))}catch(e){}
+  // Ishonchi past kataklarni kattalashtirib qayta o'qish va yaxshirog'ini tanlash
+  const avg=c=>c.words.length?c.words.reduce((q,w)=>q+w.confidence,0)/c.words.length:0;
+  const redo=async(list,cells,label,p0)=>{const idx=list.map((c,i)=>[avg(c),i]).filter(([a,i])=>a<80&&cells[i].x1-cells[i].x0>10).sort((a,b)=>a[0]-b[0]).slice(0,14).map(x=>x[1]);
+    for(let k=0;k<idx.length;k++){const i=idx[k];onStage(`🔬 ${label}: noaniq kataklar qayta o'qilmoqda (${k+1}/${idx.length})`,p0+k/idx.length*.05);
+      const one=composeCells(G,W,H,[cells[i]]),cv=document.createElement('canvas');cv.width=one.canvas.width*1.7|0;cv.height=one.canvas.height*1.7|0;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(one.canvas,0,0,cv.width,cv.height);
+      const d=(await wk.recognize(cv)).data,ws=wordsOf(d).filter(w=>w.text&&w.text.trim());if(!ws.length)continue;
+      ws.sort((a,b)=>Math.abs(a.bbox.y0-b.bbox.y0)>20?a.bbox.y0-b.bbox.y0:a.bbox.x0-b.bbox.x0);const cand={text:ws.map(w=>w.text).join(' '),conf:Math.min(...ws.map(w=>w.confidence)),words:ws};
+      if(avg(cand)>avg(list[i])+3)list[i]=cand}};
+  await wk.setParameters({tessedit_pageseg_mode:'6'});
+  const enCells=grid.rows.map(r=>mk(r,0)),trCells=grid.rows.map(r=>mk(r,1));
+  await redo(en,enCells,'Inglizcha',.9);await redo(tr,trCells,'Tarjima',.94);
+  ocrLog=ocrLog2=null;const rows=[];
+  grid.rows.forEach((r,i)=>{const L=en[i].text.replace(/^[\s|]*\d{1,3}\s*[.,)]?\s*/,'');const {en:e,pos}=cleanEn(L);const t=tr[i].text;
+    if(HEAD.test(e)||HEAD.test(norm(t)))return;if(!e||e.length<2){if(t&&rows.length){rows[rows.length-1].tr+=' '+t}return}
+    rows.push({en:e,pos,tr:t,conf:Math.min(en[i].conf||0,tr[i].conf||100)})});
+  return rows.length>=2?{rows,preview:trC.canvas}:null}
+let ocrWorker2=null,ocrLangs2='',ocrLog2=null;
+async function getOCR2(langs){await loadScript(TESS);if(ocrWorker2&&ocrLangs2===langs)return ocrWorker2;if(ocrWorker2)try{await ocrWorker2.terminate()}catch(e){}
+  ocrWorker2=await Tesseract.createWorker(langs,1,{logger:m=>ocrLog2&&ocrLog2(m)});ocrLangs2=langs;return ocrWorker2}
+/* Natijani nomzodlar ro'yxatiga aylantirish */
+function toCands(rows){const seen=new Set();return rows.filter(r=>r.en&&!STOP.has(r.en)&&!seen.has(r.en)&&seen.add(r.en)).map(r=>{const t=cleanTr(r.tr);const {uz,ru}=splitLangs(t);return{en:r.en,pos:r.pos||'',uz,ru,conf:Math.round(r.conf??90)}})}
+/* Asosiy kirish: avval jadval kataklari usuli, bo'lmasa so'z koordinatalari, bo'lmasa oddiy qatorlar */
+async function ocrFile(file,onStage){onStage("🧪 Rasm tayyorlanmoqda: kattalashtirish, tekislash, soyani tozalash...",.05);
+  const img=await loadBitmap(file);const big=Math.max(img.width,img.height);const sc=Math.max(.5,Math.min(3,3000/big));
+  const ss=Math.min(1,900/big),sw=Math.round(img.width*ss),sh=Math.round(img.height*ss);const angle=estimateSkew(grayOf(img,sw,sh),sw,sh);
+  onStage("🛰️ Matn tanib olish moduli yuklanmoqda (birinchi marta ~20 soniya)...",.12);
+  try{const g=await ocrGrid(img,sc,angle,onStage);if(g)return{cands:toCands(g.rows),mode:'grid',angle}}catch(e){console.warn('grid',e)}
+  const W=Math.round(img.width*sc),H=Math.round(img.height*sc);const G=grayOf(img,W,H,angle);const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const cx=cv.getContext('2d'),id=cx.createImageData(W,H);for(let i=0,j=0;i<G.length;i++,j+=4){id.data[j]=id.data[j+1]=id.data[j+2]=G[i];id.data[j+3]=255}cx.putImageData(id,0,0);
+  const wk=await getOCR('eng');ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Matn o'qilmoqda... ${Math.round(m.progress*100)}%`,.2+m.progress*.75)};
+  await wk.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});const {data}=await wk.recognize(cv);ocrLog=null;
+  const tbl=parseTable(wordsOf(data),W);if(tbl)return{cands:toCands(tbl.rows),mode:'columns',angle};
+  await wk.setParameters({tessedit_pageseg_mode:'4'});const d2=(await wk.recognize(cv)).data;return{cands:toCands(parseList(d2.text)),mode:'lines',angle}}
 
 /* ---------- Konfetti va yulduzlar ---------- */
 const fx=$('#fx'),fxc=fx.getContext('2d');let parts=[];
@@ -629,41 +841,49 @@ VIEWS.games=()=>`<section class="glass sec"><h3>🎮 O'yinlar galaktikasi</h3><p
  <div class="grid g3">${Object.keys(GAMES).map(gCard).join('')}</div></section>`;
 
 /* ---------- So'z qo'shish ---------- */
-let addTab='photo',cands=[];
+/* Savol oynasi: ask(belgi, sarlavha, matn, [[tugma, klass], ...]) -> tanlangan tugma raqami */
+function ask(icon,title,html,btns){return new Promise(res=>{const d=document.createElement('div');d.className='ask-bg';
+  d.innerHTML=`<div class="ask glass"><div class="big">${icon}</div><h3>${title}</h3><div class="mut small">${html}</div><div class="row">${btns.map(([t,c],i)=>`<button class="btn ${c||''}" data-i="${i}">${t}</button>`).join('')}</div></div>`;
+  d.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;d.parentNode.removeChild(d);res(+b.dataset.i)};document.body.appendChild(d)})}
+let addTab='photo',cands=[],useRu=false;
 VIEWS.add=()=>`<section class="glass sec"><h3>➕ So'z qo'shish</h3>
  <div class="tabs">${[['photo','📷 Rasmdan'],['manual','✍️ Qo\'lda'],['text','📋 Matndan']].map(([k,t])=>`<button class="${addTab===k?'on':''}" onclick="addTab='${k}';go('add')">${t}</button>`).join('')}</div>
  ${addTab==='photo'?`<div class="drop" onclick="$('#imgIn').click()"><div class="big">📸</div><h3 style="justify-content:center">So'zlar varag'ini rasmga oling</h3><p class="mut small">Daftar, kitob yoki ro'yxat rasmini yuklang. "apple - olma" ko'rinishidagi qatorlar avtomatik tarjimasi bilan ajratiladi. Har bir so'zning imlosi tekshiriladi, darajasi (A1–C2) va talaffuzi aniqlanadi.</p><button class="btn pk">📷 Kamera / Rasm tanlash</button></div>
    <div id="ocrBox" style="margin-top:14px"></div>`:''}
- ${addTab==='manual'?`<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><input id="mEn" placeholder="Inglizcha so'z (masalan: brave)" autocomplete="off"><input id="mUz" placeholder="Tarjima (bo'sh qolsa avtomatik)"></div>
+ ${addTab==='manual'?`<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><input id="mEn" placeholder="Inglizcha so'z (masalan: brave)" autocomplete="off"><input id="mUz" placeholder="Tarjima (bo'sh qolsa avtomatik)"><input id="mRu" placeholder="🇷🇺 Ruscha (ixtiyoriy)" style="grid-column:1/3"></div>
    <div class="row" style="margin-top:10px"><button class="btn" id="mBtn" onclick="manualAdd()">🔍 Tahlil qilib qo'shish</button><span class="mut small">Imlo tuzatiladi · daraja aniqlanadi · IPA va audio qo'shiladi</span></div><div id="mRes" style="margin-top:14px"></div>`:''}
- ${addTab==='text'?`<textarea id="tIn" rows="8" placeholder="Har qatorga bitta so'z:\napple - olma\nbrave - jasur\nknowledge"></textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="cands=parseList($('#tIn').value);renderCands($('#tBox'))">📋 Ajratib olish</button></div><div id="tBox" style="margin-top:14px"></div>`:''}
+ ${addTab==='text'?`<textarea id="tIn" rows="8" placeholder="Har qatorga bitta so'z:\napple - olma\nbrave - jasur\nknowledge"></textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="textCands()">📋 Ajratib olish</button></div><div id="tBox" style="margin-top:14px"></div>`:''}
  </section>
  <section class="glass sec"><h3>💡 Maslahat</h3><div class="mut small">Kuniga 5–10 ta yangi so'z qo'shish va ularni har kuni takrorlash — oyiga 200+ so'z degani. Ko'p qo'shib, kam takrorlashdan ko'ra oz qo'shib, ko'p takrorlash samaraliroq.</div></section>`;
 AFTER.add=()=>{const e=$('#mEn');if(e){e.focus();e.onkeydown=k=>{if(k.key==='Enter')manualAdd()}}};
 $('#imgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(cur!=='add'||addTab!=='photo'){addTab='photo';go('add')}
-  const box=$('#ocrBox');box.innerHTML=`<div class="row"><img id="ocrImg" style="max-width:120px;max-height:120px;border-radius:12px"><div style="flex:1"><b id="ocrSt">🛰️ Matn tanib olish moduli yuklanmoqda...</b><div class="prog" style="margin-top:8px"><i id="ocrP"></i></div></div></div>`;
-  $('#ocrImg').src=URL.createObjectURL(f);
-  try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');const cv=await prepImage(f);
-    const r=await Tesseract.recognize(cv,'eng',{logger:m=>{if(m.status==='recognizing text'){$('#ocrSt').textContent=`🔎 Matn o'qilmoqda... ${Math.round(m.progress*100)}%`;$('#ocrP').style.width=m.progress*100+'%'}}});
-    cands=parseList(r.data.text);if(!cands.length){$('#ocrSt').textContent="😕 So'z topilmadi. Rasm aniqroq va yorug'roq bo'lsin.";return}
-    box.innerHTML='';renderCands(box)}catch(err){$('#ocrSt').textContent="❌ Xatolik: internetni tekshiring ("+err+")"}};
-function renderCands(box){if(!cands.length){box.innerHTML='<div class="mut">Hech narsa topilmadi.</div>';return}
-  box.innerHTML=`<div class="row" style="margin-bottom:10px"><b>${cands.length} ta so'z topildi.</b><span class="mut small">Tekshiring, tahrirlang va qo'shing.</span><span style="flex:1"></span><button class="btn ghost sm" onclick="$$('.cand input[type=checkbox]').forEach(c=>c.checked=!c.checked)">⇄ Belgilash</button></div>
-   <div id="cList">${cands.map((c,i)=>`<div class="cand" id="cd${i}"><input type="checkbox" checked><input type="text" value="${esc(c.en)}"><input type="text" value="${esc(c.uz)}" placeholder="tarjima (avto)"><div class="info mut">${S.words.some(w=>w.en===c.en)?'⚠️ bor':'⏳'}</div></div>`).join('')}</div>
+  const box=$('#ocrBox');box.innerHTML=`<div class="ocr-stage"><img id="ocrImg"><div style="flex:1"><b id="ocrSt">🛰️ Boshlanmoqda...</b><div class="prog" style="margin-top:8px"><i id="ocrP"></i></div><div class="mut small" style="margin-top:6px">Jadval chiziqlari topiladi, har bir katak to'g'rilanib alohida o'qiladi, noaniq kataklar kattalashtirib qayta o'qiladi.</div></div></div>`;
+  $('#ocrImg').src=URL.createObjectURL(f);box.scrollIntoView({behavior:'smooth',block:'center'});const t0=Date.now();
+  try{const r=await ocrFile(f,(msg,p)=>{const st=$('#ocrSt'),pr=$('#ocrP');if(st)st.textContent=msg;if(pr&&p!=null)pr.style.width=Math.round(p*100)+'%'});
+    cands=r.cands;if(!cands.length){$('#ocrSt').textContent="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";return}
+    await afterCands(box,`📸 ${Math.round((Date.now()-t0)/1000)} soniyada o'qildi · usul: ${{grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[r.mode]}`)}
+  catch(err){console.error(err);$('#ocrSt').textContent="❌ Xatolik: internetni tekshiring ("+err+")"}};
+async function afterCands(box,note){useRu=false;const nRu=cands.filter(c=>c.ru).length;
+  if(nRu){const ex=cands.find(c=>c.ru);useRu=(await ask('🇷🇺',"Ruscha tarjimalar ham bor!",`Ro'yxatda <b>${nRu} ta</b> so'zning ruscha tarjimasi topildi (masalan: <b>${esc(ex.en)}</b> — ${esc(ex.ru)}).<br>Ularni ham kartochkalarga qo'shaymi?`,[["✅ Ha, qo'sh",'gr'],["❌ Yo'q, faqat o'zbekcha",'ghost']]))===0}
+  renderCands(box,note)}
+function textCands(){cands=toCands(parseList($('#tIn').value));afterCands($('#tBox'))}
+function renderCands(box,note){if(!cands.length){box.innerHTML='<div class="mut">Hech narsa topilmadi.</div>';return}const low=cands.filter(c=>c.conf<70).length;
+  box.innerHTML=`${note?`<div class="mut small" style="margin-bottom:6px">${note}</div>`:''}<div class="row" style="margin-bottom:10px"><b>${cands.length} ta so'z topildi.</b><span class="mut small">${low?`🟡 ${low} tasi sariq belgilangan — tekshirib qo'ying.`:"Tekshiring, tahrirlang va qo'shing."}</span><span style="flex:1"></span><button class="btn ghost sm" onclick="$$('.cand input[type=checkbox]').forEach(c=>c.checked=!c.checked)">⇄ Belgilash</button></div>
+   <div id="cList">${cands.map((c,i)=>`<div class="cand ${useRu?'ru3':''} ${c.conf<70?'low':''}" id="cd${i}" title="Ishonch: ${c.conf}%"><input type="checkbox" checked><input type="text" class="enIn" value="${esc(c.en)}"><input type="text" class="uzIn" value="${esc(c.uz)}" placeholder="🇺🇿 tarjima (avto)">${useRu?`<input type="text" class="ruIn" value="${esc(c.ru||'')}" placeholder="🇷🇺 ruscha">`:''}<div class="info mut">${c.pos?`<span class="pos">${POSUZ[c.pos]||c.pos}</span> `:''}${S.words.some(w=>w.en===c.en)?'⚠️ bor':'⏳'}</div></div>`).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn gr" id="cAdd" onclick="addCands()">🚀 Tahlil qilib qo'shish</button><div class="prog" style="flex:1"><i id="cP"></i></div></div>`}
 async function addCands(){const rows=$$('.cand').filter(r=>r.querySelector('input[type=checkbox]').checked);if(!rows.length)return toast('Hech narsa tanlanmadi');$('#cAdd').disabled=true;let n=0,done=0,fixed=0;
-  const work=rows.map(r=>async()=>{const [cb,en,uz]=r.querySelectorAll('input');const info=r.querySelector('.info');info.textContent='🔍...';
-    const a=await analyze(en.value,uz.value.trim());if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);
+  const work=rows.map(r=>async()=>{const en=r.querySelector('.enIn'),uz=r.querySelector('.uzIn'),ru=r.querySelector('.ruIn'),c=cands[+r.id.slice(2)]||{};const info=r.querySelector('.info');info.textContent='🔍...';
+    const a=await analyze(en.value,uz.value.trim());a.pos=c.pos||'';a.ru=ru?ru.value.trim():'';if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);
     info.innerHTML=ws.length?`${lvlTag(a.level)} ${a.fixed?`<span class="fix">✏️ ${esc(a.orig)}→${esc(a.en)}</span>`:'✅'}${ws.length>1?` <b>${ws.length} ma'no</b>`:''}`:'⚠️ bor';n+=ws.length;if(!uz.value&&a.uz)uz.value=a.uz;done++;$('#cP').style.width=done/rows.length*100+'%'});
   for(let i=0;i<work.length;i+=3)await Promise.all(work.slice(i,i+3).map(f=>f()));
   save();sfx.win();if(n)confetti(80);toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false}
 async function manualAdd(){const en=$('#mEn').value.trim();if(!en)return;$('#mBtn').disabled=true;$('#mRes').innerHTML='<div class="mut">🔍 Tahlil qilinmoqda...</div>';
-  const a=await analyze(en,$('#mUz').value.trim());const ws=addWord(a),w=ws[0];$('#mBtn').disabled=false;
+  const a=await analyze(en,$('#mUz').value.trim());a.ru=($('#mRu').value||'').trim();const ws=addWord(a),w=ws[0];$('#mBtn').disabled=false;
   $('#mRes').innerHTML=`<div class="glass" style="padding:16px"><div class="row"><div class="bigword" style="font-size:34px">${esc(a.en)}</div>${lvlTag(a.level)}<span class="mut">${esc(a.ipa)}</span><span style="flex:1"></span>${w?`<button class="ibtn" onclick="sayW(S.words.find(x=>x.id==='${w.id}'))">🔊</button>`:''}</div>
    ${a.fixed?`<div class="fix" style="margin:6px 0">✏️ Imlo tuzatildi: <s>${esc(a.orig)}</s> → <b>${esc(a.en)}</b></div>`:''}
    <div style="margin-top:6px">${ws.length>1?`🇺🇿 <b>${ws.length} ta ma'no — ${ws.length} ta alohida kartochka:</b>${ws.map((x,i)=>`<div style="margin-left:22px">${i+1}) ${esc(x.uz)}</div>`).join('')}`:`🇺🇿 <b>${esc((w&&w.uz)||a.uz||'—')}</b>`}</div>${a.def?`<div class="mut small" style="margin-top:6px">📖 ${esc(a.def)}</div>`:''}${a.ex?`<div class="mut small">💬 “${esc(a.ex)}”</div>`:''}
    <div class="small" style="margin-top:8px">${w?`✅ Qo'shildi! Daraja: <b>${a.level} (${LV[a.level].n})</b>${a.online?'':' · <i>oflayn taxmin</i>'}`:"⚠️ Bu so'z allaqachon ro'yxatda bor"}</div></div>`;
-  if(w){sfx.ok();$('#mEn').value='';$('#mUz').value='';$('#mEn').focus();save()}}
+  if(w){sfx.ok();$('#mEn').value='';$('#mUz').value='';$('#mRu').value='';$('#mEn').focus();save()}}
 
 /* ---------- So'zlar ro'yxati ---------- */
 let wFilter='all',wQuery='',selMode=false;const sel=new Set();
@@ -684,19 +904,19 @@ VIEWS.words=()=>{const L=wList();
   ${selMode?`<div class="row selbar"><button class="btn ghost sm" onclick="selAll()">☑️ Hammasini belgilash</button><button class="btn ghost sm" style="color:#fb7185" onclick="removeWords(S.words.map(w=>w.id),true)">🗑 Barcha so'zlarni o'chirish</button><span class="mut small">${sel.size} ta tanlandi</span><span style="flex:1"></span><button class="btn sm" style="background:linear-gradient(135deg,#e11d48,#f43f5e)" ${sel.size?'':'disabled'} onclick="removeWords(sel,true)">🗑 O'chirish (${sel.size})</button></div>`:''}
   <input id="wq" placeholder="🔎 Qidirish..." value="${esc(wQuery)}" oninput="wQuery=this.value.toLowerCase();clearTimeout(window._wq);window._wq=setTimeout(()=>{go('words');$('#wq').focus();$('#wq').setSelectionRange(99,99)},250)">
   <div class="row" style="margin:12px 0">${['all','due',...LEVELS].map(l=>`<button class="btn sm ${wFilter===l?'':'ghost'}" onclick="wFilter='${l}';go('words')">${l==='all'?'Hammasi':l==='due'?'⏰ Takrorlash':l}</button>`).join('')}</div>
-  ${L.length?L.slice(0,300).map((w,i)=>{const st=stageOf(w);return `<div class="witem ${sel.has(w.id)?'picked':''}" style="animation-delay:${Math.min(i,20)*15}ms" onclick="rowTap('${w.id}')">${selMode?`<span class="ck">${sel.has(w.id)?'✔':''}</span>`:''}${lvlTag(w.level)}<div class="wm"><div><span class="en">${esc(w.en)}</span><span class="ipa">${esc(w.ipa)}</span></div><div class="uz">${esc(w.uz||'—')}</div></div>
+  ${L.length?L.slice(0,300).map((w,i)=>{const st=stageOf(w);return `<div class="witem ${sel.has(w.id)?'picked':''}" style="animation-delay:${Math.min(i,20)*15}ms" onclick="rowTap('${w.id}')">${selMode?`<span class="ck">${sel.has(w.id)?'✔':''}</span>`:''}${lvlTag(w.level)}<div class="wm"><div><span class="en">${esc(w.en)}</span><span class="ipa">${esc(w.ipa)}</span></div><div class="uz">${esc(w.uz||'—')}${w.ru?` <span class="mut">· 🇷🇺 ${esc(w.ru)}</span>`:''}</div></div>
    <div class="stage" title="${STAGES[st]}">${[1,2,3,4].map(k=>`<i class="${st>=k?'on':''}"></i>`).join('')}</div><button class="ibtn" onclick="event.stopPropagation();sayW(S.words.find(x=>x.id==='${w.id}'))">🔊</button>${selMode?'':`<button class="ibtn del" title="O'chirish" onclick="event.stopPropagation();removeWords(['${w.id}'])">🗑</button>`}</div>`}).join(''):`<div class="empty"><div class="e">🛸</div>Hech narsa topilmadi</div>`}
   </section>`};
 function openWord(id){const w=S.words.find(x=>x.id===id);if(!w)return;G.open('🔭 '+w.en);const acc=w.st.seen?Math.round(w.st.ok/w.st.seen*100):0;
   $('#gBody').innerHTML=`<div class="stagebox"><div id="pp"></div>
    <div class="glass" style="padding:16px;margin-top:16px"><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-    <label class="small mut">Inglizcha<input id="eEn" value="${esc(w.en)}"></label><label class="small mut">Tarjima<input id="eUz" value="${esc(w.uz)}"></label>
+    <label class="small mut">Inglizcha<input id="eEn" value="${esc(w.en)}"></label><label class="small mut">Tarjima<input id="eUz" value="${esc(w.uz)}"></label><label class="small mut">🇷🇺 Ruscha (ixtiyoriy)<input id="eRu" value="${esc(w.ru||'')}"></label>
     <label class="small mut">Daraja<select id="eLv">${LEVELS.map(l=>`<option ${l===w.level?'selected':''}>${l}</option>`).join('')}</select></label>
     <div class="small mut">Holat: <b style="color:#fff">${STAGES[stageOf(w)]}</b><br>Aniqlik: <b style="color:#fff">${acc}%</b> · Talaffuz rekordi: <b style="color:#fff">${w.st.pron||0}%</b><br>Keyingi takrorlash: <b style="color:#fff">${w.srs.due<=Date.now()?'hozir':new Date(w.srs.due).toLocaleDateString()}</b></div></div>
     ${w.def?`<div class="mut small" style="margin-top:10px">📖 ${esc(w.def)}</div>`:''}${w.ex?`<div class="mut small">💬 “${esc(w.ex)}”</div>`:''}
     <div class="row" style="margin-top:12px"><button class="btn gr sm" onclick="saveWord('${id}')">💾 Saqlash</button><button class="btn ghost sm" onclick="reAnalyze('${id}')">🔄 Qayta tahlil</button><span style="flex:1"></span><button class="btn ghost sm" style="color:#fb7185" onclick="delWord('${id}')">🗑 O'chirish</button></div></div></div>`;
   pronPanel($('#pp'),w,{mode:'pron'})}
-function saveWord(id){const w=S.words.find(x=>x.id===id);w.en=norm($('#eEn').value)||w.en;w.level=$('#eLv').value;const ms=splitMeanings($('#eUz').value);w.uz=ms[0]||'';
+function saveWord(id){const w=S.words.find(x=>x.id===id);w.en=norm($('#eEn').value)||w.en;w.level=$('#eLv').value;w.ru=$('#eRu').value.trim();const ms=splitMeanings($('#eUz').value);w.uz=ms[0]||'';
   let n=0;ms.slice(1).forEach(m=>{if(!S.words.some(x=>x.en===w.en&&(x.uz||'').toLowerCase()===m.toLowerCase())){S.words.push(Object.assign(mkWord({...w,uz:m}),{added:Date.now()}));n++}});
   save();toast(n?`💾 Saqlandi · ${n+1} ta ma'no alohida kartochka bo'ldi`:'💾 Saqlandi');G.close()}
 async function reAnalyze(id){const w=S.words.find(x=>x.id===id);toast('🔍 Tahlil qilinmoqda...');const a=await analyze(w.en,w.uz);Object.assign(w,{en:a.en,level:a.level,ipa:a.ipa||w.ipa,audio:a.audio||w.audio,def:a.def||w.def,ex:a.ex||w.ex,uz:w.uz||a.uz});save();openWord(id);toast(`✅ ${a.level} daraja${a.fixed?' · imlo tuzatildi':''}`)}
@@ -739,22 +959,18 @@ VIEWS.notif=()=>{const s=S.settings;setTimeout(()=>{S.notifs.forEach(n=>n.r=1);s
     <label class="small mut">Kunlik maqsad<select onchange="S.settings.goal=+this.value;save()">${[50,100,150,250,400].map(v=>`<option value="${v}" ${v==s.goal?'selected':''}>${v} XP ${v==50?'(yengil)':v==100?'(oddiy)':v==150?'(jiddiy)':v==250?'(kuchli)':'(qahramon)'}</option>`).join('')}</select></label>
     <label class="small mut">Ism<input value="${esc(S.profile.name)}" onchange="S.profile.name=this.value||'Kosmonavt';save()"></label>
     <label class="small mut">Ovoz tezligi<select onchange="S.settings.rate=+this.value;save();say('Hello! Let us learn English together.')">${[[.75,'Sekin'],[.9,"O'rtacha"],[1,'Tabiiy (ona tili tezligi)']].map(([v,t])=>`<option value="${v}" ${v==s.rate?'selected':''}>${t}</option>`).join('')}</select></label></div></section>
-  <section class="glass sec"><h3>🗣️ Talaffuz ovozi</h3>
-   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-    <label class="small mut">Aksent<select onchange="S.settings.accent=this.value;S.settings.voice='';save();go('notif');testVoice()"><option value="us" ${s.accent!=='uk'?'selected':''}>🇺🇸 Amerika ingliz tili</option><option value="uk" ${s.accent==='uk'?'selected':''}>🇬🇧 Britaniya ingliz tili</option></select></label>
-    <label class="small mut">Kompyuter ovozi (zaxira)<select id="voiceSel" onchange="S.settings.voice=this.value;save();testVoice(1)"><option value="">✨ Avto — eng tabiiysi</option>${enVoices().sort((a,b)=>voiceScore(b)-voiceScore(a)).map(v=>`<option value="${esc(v.name)}" ${v.name===s.voice?'selected':''}>${voiceScore(v)>=150?'⭐ ':''}${esc(v.name)} (${v.lang})</option>`).join('')}</select></label></div>
-   <div class="row" style="justify-content:space-between;margin-top:12px"><div><b>Ona tilida so'zlashuvchi yozuvlari</b><div class="mut small">Haqiqiy odam ovozi bor so'zlarda shu ishlatiladi (tavsiya etiladi)</div></div><label class="switch"><input type="checkbox" ${s.human!==false?'checked':''} onchange="S.settings.human=this.checked;save()"><span></span></label></div>
-   <div class="row" style="margin-top:12px"><button class="btn cy sm" onclick="testVoice()">🔊 So'z bilan sinash</button><button class="btn ghost sm" onclick="testVoice(1)">🤖 Kompyuter ovozini sinash</button></div>
-   <div class="small mut" style="margin-top:8px">Hozirgi kompyuter ovozi: <b style="color:#fff">${esc(bestVoice()?.name||'topilmadi')}</b>.
-    ${enVoices().some(v=>/Natural|Online/i.test(v.name))?'✅ Neyron (tabiiy) ovoz topildi.':'💡 Eng tabiiy ovozlar <b>Microsoft Edge</b> brauzerida bor ("Natural" ovozlar: Aria, Jenny, Guy, Sonia). Chrome\'da "Google US English" tanlanadi.'}</div></section>
+  <section class="glass sec"><h3>🗣️ Ovoz personaji</h3><p class="mut small" style="margin-top:-6px">Har bir personaj o'z aksenti va ovozi bilan gapiradi. Bosing — o'zini tanishtiradi:</p>
+   ${voiceCards()}
+   <div class="small mut" style="margin-top:10px">Hozir ishlayotgan ovoz: <b style="color:#fff" id="vEng">${esc(engineName())}</b></div>
+   <div class="row" style="justify-content:space-between;margin-top:12px"><div><b>👤 Lug'atdagi asl odam yozuvi</b><div class="mut small">Yoqilsa, so'zlar Wiktionary'dagi haqiqiy odam yozuvi bilan aytiladi (lekin ovoz har doim bir xil bo'ladi)</div></div><label class="switch"><input type="checkbox" ${s.human===true?'checked':''} onchange="S.settings.human=this.checked;save()"><span></span></label></div>
+   <div class="row" style="margin-top:12px"><button class="btn cy sm" onclick="testVoice()">🔊 So'z bilan sinash</button><button class="btn ghost sm" onclick="speak(VCH().hi)">👋 Salomlashish</button></div></section>
   <section class="glass sec"><h3>📲 Brauzer bildirishnomalari</h3><div class="row"><button class="btn cy sm" onclick="askPush()">🔔 Brauzer bildirishnomalarini yoqish</button><label class="row small"><input type="checkbox" style="width:auto" ${s.sound?'checked':''} onchange="S.settings.sound=this.checked;save()"> Ovoz effektlari</label></div>
    <div class="small mut" style="margin-top:6px">${'Notification'in window?(Notification.permission==='granted'&&s.notify?'✅ Brauzer bildirishnomalari yoqilgan':'Brauzer bildirishnomalari o\'chiq'):'Bu brauzer bildirishnomalarni qo\'llamaydi'}</div></section>
   <section class="glass sec"><h3>🔔 Bildirishnomalar <span style="flex:1"></span>${S.notifs.length?`<button class="btn ghost sm" onclick="S.notifs=[];save();go('notif')">Tozalash</button>`:''}</h3>
    ${S.notifs.length?S.notifs.map(n=>`<div class="notif ${n.r?'':'unread'}"><div class="ni">${n.ic}</div><div><b>${esc(n.title)}</b><div class="small">${esc(n.text)}</div><small>${ago(n.t)}</small></div></div>`).join(''):`<div class="empty"><div class="e">📭</div>Hozircha bildirishnoma yo'q</div>`}</section>
   <section class="glass sec"><h3>🏆 Yutuqlar</h3><div class="grid g3">${[...ACH,['pron95','Mukammal talaffuz (95%+)']].map(([id,t])=>`<div class="kt" style="text-align:center;opacity:${S.ach[id]?1:.4}"><div style="font-size:34px">${S.ach[id]?'🏆':'🔒'}</div><div class="small"><b>${t}</b></div></div>`).join('')}</div></section>
   <section class="glass sec"><button class="btn ghost sm" style="color:#fb7185" onclick="if(confirm('Barcha ma\\'lumotlar o\\'chiriladi!')){localStorage.removeItem(KEY);location.reload()}">♻️ Hammasini qayta boshlash</button></section>`};
-function testVoice(tts){const en=S.settings.accent==='uk'?'Hello! The weather is lovely today.':'Hello! Let us learn English together.';
-  if(tts)return say(en);const w=S.words.find(x=>humanSrc(x))||S.words[0];if(w){toast(`🔊 "${esc(w.en)}" — ${humanSrc(w)&&S.settings.human!==false?'ona tilida so\'zlashuvchi yozuvi':'kompyuter ovozi'}`);sayW(w)}}
+function testVoice(tts){if(tts)return speak(VCH().hi);const w=S.words[0];if(w){toast(`🔊 "${esc(w.en)}" — ${VCH().fl} ${VCH().n}`);sayW(w)}else speak('Hello! Welcome to the word galaxy.')}
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<60?'hozirgina':s<3600?Math.floor(s/60)+' daqiqa oldin':s<86400?Math.floor(s/3600)+' soat oldin':Math.floor(s/86400)+' kun oldin'};
 async function askPush(){if(!('Notification'in window))return toast('Brauzer qo\'llamaydi');const p=await Notification.requestPermission();S.settings.notify=p==='granted';save();if(p==='granted'){new Notification("So'z Galaktikasi 🚀",{body:'Bildirishnomalar yoqildi! Har kuni chorlov kutib turadi.'});toast('✅ Yoqildi')}else toast('❌ Ruxsat berilmadi');go('notif')}
 
@@ -785,7 +1001,7 @@ function gFlash(){let q=dueWords().sort((a,b)=>a.srs.due-b.srs.due).slice(0,20);
     G.hud(`<span class="chip">🃏 ${q.length} qoldi</span><span class="chip">✅ ${ok}</span>`);
     $('#gBody').innerHTML=`<div class="stagebox">${free?'<p class="mut small" style="text-align:center">Bugungi takrorlash yo\'q — erkin mashq rejimi</p>':''}
      <div class="fc" id="fc"><div class="in"><div class="face front">${lvlTag(w.level)}<div class="bigword" style="margin-top:10px">${esc(w.en)}</div><div class="ipa-big">${esc(w.ipa)}</div><div class="hint">👆 Eslang, so'ng bosib tekshiring</div></div>
-      <div class="face back"><div class="mut small">${esc(w.en)}</div><div class="bigword" style="font-size:36px">${esc(w.uz||'—')}</div>${w.def?`<div class="small" style="opacity:.85;margin-top:8px">${esc(w.def.slice(0,140))}</div>`:''}${w.ex?`<div class="small" style="opacity:.7;margin-top:6px">“${esc(w.ex.slice(0,120))}”</div>`:''}</div></div></div>
+      <div class="face back"><div class="mut small">${esc(w.en)}</div><div class="bigword" style="font-size:36px">${esc(w.uz||'—')}</div>${w.ru?`<div class="small" style="opacity:.8">🇷🇺 ${esc(w.ru)}</div>`:''}${w.def?`<div class="small" style="opacity:.85;margin-top:8px">${esc(w.def.slice(0,140))}</div>`:''}${w.ex?`<div class="small" style="opacity:.7;margin-top:6px">“${esc(w.ex.slice(0,120))}”</div>`:''}</div></div></div>
      <div class="row" style="justify-content:center"><button class="btn ghost sm" onclick="sayW(S.words.find(x=>x.id==='${w.id}'))">🔊 Tinglash</button></div>
      <div class="grades" id="gr" style="visibility:hidden"><button style="background:#be123c" data-q="1">😵 Bilmadim<small>10 daq</small></button><button style="background:#c2410c" data-q="3">😓 Qiyin<small>${w.srs.reps?Math.max(1,Math.round(w.srs.interval*1.2)):1} kun</small></button><button style="background:#15803d" data-q="4">🙂 Yaxshi<small>${w.srs.reps===0?1:w.srs.reps===1?3:Math.round(w.srs.interval*w.srs.ef)} kun</small></button><button style="background:#1d4ed8" data-q="5">😎 Oson<small>${w.srs.reps===0?2:w.srs.reps===1?4:Math.round(w.srs.interval*w.srs.ef*1.3)} kun</small></button></div></div>`;
     sayW(w);$('#fc').onclick=()=>{$('#fc').classList.add('flip');$('#gr').style.visibility='visible';sfx.tap()};
@@ -904,6 +1120,134 @@ function gScramble(){let ws=pick(12,false);if(!ws)return;ws=ws.filter(w=>/^[a-z]
   q()}
 
 /* ---------- Ishga tushirish ---------- */
+/* =========================================================
+   🗣️ JONLI INGLIZ TILI (Spoken English): ko'cha tili, sleng, aksentlar
+   Har bir yozuv: [ko'cha shakli, rasmiy shakli, o'zbekcha, aksent(us/uk/au/all), misol]
+   ========================================================= */
+const SPK={
+ red:{e:'✂️',n:'Qisqartmalar',d:"Ona tilida so'zlashuvchilar so'zlarni qo'shib, qisqartirib aytadi. Masalan, “I don't know” ko'chada “I dunno” bo'lib eshitiladi.",items:[
+  ["I dunno","I don't know","Bilmayman","all","I dunno, ask him."],["gonna","going to","-moqchi (kelasi zamon)","all","I'm gonna call you later."],["wanna","want to","xohlamoq","all","Wanna grab some food?"],
+  ["gotta","have got to","shart, kerak","all","I gotta go now."],["hafta","have to","majbur bo'lmoq","us","I hafta work tomorrow."],["lemme","let me","menga ruxsat ber","all","Lemme see that."],
+  ["gimme","give me","menga ber","all","Gimme a sec."],["kinda","kind of","biroz, qandaydir","all","I'm kinda tired."],["sorta","sort of","qisman, biroz","all","It's sorta weird."],
+  ["whatcha","what are you","nima qilyapsan","us","Whatcha doing?"],["gotcha","I got you","tushundim","all","Gotcha, thanks!"],["dontcha","don't you","…masmi?","us","Dontcha love it?"],
+  ["didja","did you","…dingmi?","us","Didja see that?"],["y'know","you know","bilasanmi","all","It's, y'know, complicated."],["outta","out of","…dan tashqariga","all","Get outta here!"],
+  ["a lotta","a lot of","juda ko'p","us","That's a lotta money."],["prolly","probably","ehtimol","us","I'll prolly be late."],["'cause","because","chunki","all","I left 'cause I was tired."],
+  ["ya","you","sen","all","See ya tomorrow!"],["innit","isn't it","shunday emasmi","uk","It's cold, innit?"],["I'mma","I am going to","men … qilaman","us","I'mma head out."],
+  ["y'all","you all","sizlar hammangiz","us","Are y'all ready?"],["shoulda","should have","qilishim kerak edi","all","I shoulda known."],["coulda","could have","qila olarding","all","You coulda told me!"],
+  ["woulda","would have","qilgan bo'lardim","all","I woulda helped you."],["c'mon","come on","qani, bo'l","all","C'mon, let's go!"],["tell 'em","tell them","ularga ayt","all","Go tell 'em."],
+  ["sup","what's up","nima gap","us","Sup, bro?"],["ain't","am not / isn't","emas","us","That ain't right."],["yep","yes","ha","all","Yep, sounds good."],["nah","no","yo'q","all","Nah, I'm good."],
+  ["goin'","going","ketyapsan","all","Where ya goin'?"],["dunno","don't know","bilmayman","all","Dunno, man."],["wassup","what is up","nima gap","us","Wassup, guys?"]]},
+ us:{e:'🇺🇸',n:'Amerika slengi',d:"AQSh yoshlari va filmlarda eng ko'p ishlatiladigan so'zlar.",items:[
+  ["dude","man, friend","do'stim, og'ayni","us","Dude, that's awesome!"],["awesome","great","zo'r","us","That party was awesome."],["chill","relax, calm","xotirjam","us","Just chill, man."],
+  ["hang out","spend time together","birga vaqt o'tkazmoq","us","Wanna hang out tonight?"],["my bad","my mistake","aybim, kechir","us","Oops, my bad!"],["no cap","no lie, honestly","rostdan, yolg'onsiz","us","No cap, it's the best pizza."],
+  ["low-key","secretly, a little","ichimda, sekingina","us","I low-key love this song."],["for real","really","rostdanmi","us","For real? No way!"],["I'm beat","I'm very tired","juda charchadim","us","I'm beat, I'm going to bed."],
+  ["bucks","dollars","dollar","us","It costs twenty bucks."],["sick","very cool","zo'r, ajoyib","us","Your new car is sick!"],["ghost","suddenly stop replying","javob bermay yo'qolmoq","us","He ghosted me."],
+  ["salty","bitter, upset","alamzada, jahli chiqqan","us","Why are you so salty?"],["legit","real, genuine","haqiqiy","us","This place is legit."],["sus","suspicious","shubhali","us","That guy is kinda sus."],
+  ["bet","okay, deal","bo'pti, kelishdik","us","See you at six? Bet."],["hit me up","contact me","menga yoz / qo'ng'iroq qil","us","Hit me up later."],["what's the deal","what is happening","gap nimada","us","What's the deal with him?"]]},
+ uk:{e:'🇬🇧',n:'Britaniya slengi',d:"Londonda va britan seriallarida eshitiladigan so'zlar.",items:[
+  ["mate","friend","do'stim","uk","Cheers, mate!"],["cheers","thanks; goodbye","rahmat; xayr","uk","Cheers for that."],["knackered","very tired","holdan toygan","uk","I'm absolutely knackered."],
+  ["gutted","very disappointed","juda xafa","uk","I was gutted we lost."],["chuffed","very pleased","juda xursand","uk","I'm well chuffed!"],["brilliant","excellent","ajoyib","uk","That's brilliant!"],
+  ["fancy","want","xohlamoq","uk","Fancy a cuppa?"],["cuppa","cup of tea","bir piyola choy","uk","Let's have a cuppa."],["quid","pound (money)","funt (pul)","uk","It's ten quid."],
+  ["loo","toilet","hojatxona","uk","Where's the loo?"],["bloke","man","yigit, odam","uk","He's a nice bloke."],["cheeky","playfully rude","sho'x, surbet","uk","Don't be cheeky!"],
+  ["skint","having no money","cho'ntagi bo'sh","uk","I'm skint this week."],["proper","really, very","rosa, juda","uk","That's proper good."],["sorted","arranged, done","hal bo'ldi","uk","Don't worry, it's sorted."],
+  ["gobsmacked","very surprised","hayratda qolgan","uk","I was gobsmacked!"],["taking the mickey","making fun of","masxara qilmoq","uk","Are you taking the mickey?"],["bloody","very (emphasis)","juda (kuchaytiruvchi)","uk","It's bloody cold!"]]},
+ au:{e:'🇦🇺',n:'Avstraliya slengi',d:"Avstraliyaliklar so'zlarni qisqartirishni juda yaxshi ko'radi.",items:[
+  ["g'day","hello","salom","au","G'day, mate!"],["arvo","afternoon","tushdan keyin","au","See you this arvo."],["brekkie","breakfast","nonushta","au","What's for brekkie?"],
+  ["no worries","no problem","hechqisi yo'q","au","No worries, mate."],["reckon","think","o'ylamoq","au","I reckon it'll rain."],["heaps","a lot","juda ko'p","au","Thanks heaps!"],
+  ["servo","gas station","yoqilg'i shoxobchasi","au","Stop at the servo."],["barbie","barbecue","barbekyu, kabob","au","Let's have a barbie."],["sunnies","sunglasses","quyosh ko'zoynagi","au","Grab your sunnies."],
+  ["ta","thanks","rahmat","au","Ta for that."],["how ya going","how are you","qalaysan","au","How ya going, mate?"],["she'll be right","it will be okay","hammasi joyida bo'ladi","au","Don't stress, she'll be right."],
+  ["Maccas","McDonald's","Makdonalds","au","Let's grab Maccas."],["fair dinkum","true, genuine","rostdan, haqiqiy","au","Fair dinkum, it's true!"]]},
+ phr:{e:'💬',n:'Kundalik iboralar',d:"Har kuni suhbatda ishlatiladigan tayyor iboralar.",items:[
+  ["What's up?","How are you? What's new?","Nima gap?","all","Hey, what's up?"],["How's it going?","How are you?","Ishlar qalay?","all","Hi Tom, how's it going?"],
+  ["Long time no see","I haven't seen you for a long time","Ko'rishmaganimizga ancha bo'ldi","all","Wow, long time no see!"],["I'm down","I agree, I'm in","Men roziman","us","Pizza tonight? I'm down."],
+  ["Hang on a sec","Wait a moment","Bir daqiqa kutib tur","all","Hang on a sec, I'm coming."],["No way!","That's unbelievable","Bo'lishi mumkin emas!","all","No way! Really?"],
+  ["Never mind","Forget it","Mayli, qo'y","all","Never mind, it's fine."],["Take it easy","Relax; goodbye","Xotirjam bo'l; xayr","all","Take it easy, man."],["Catch you later","See you later","Keyin ko'rishamiz","all","Catch you later!"],
+  ["You bet!","Of course","Albatta!","us","Can you help? You bet!"],["Sounds good","That's fine","Yaxshi, bo'pti","all","Six o'clock? Sounds good."],["It's up to you","You decide","O'zing hal qil","all","Pizza or sushi? It's up to you."],
+  ["I'm all ears","I'm listening carefully","Diqqat bilan eshityapman","all","Tell me, I'm all ears."],["Piece of cake","Very easy","Juda oson","all","The test was a piece of cake."],["Hit the sack","Go to bed","Uxlagani yotmoq","all","I'm gonna hit the sack."],
+  ["Under the weather","A little sick","Biroz betob","all","I'm feeling under the weather."],["Costs an arm and a leg","Very expensive","Juda qimmat","all","That phone costs an arm and a leg."],["Break a leg!","Good luck!","Omad!","all","Big show tonight? Break a leg!"]]},
+ fill:{e:'💭',n:"To'ldiruvchi so'zlar",d:"Gap orasida o'ylab olish uchun aytiladigan so'zlar — tabiiy eshitilishning siri.",items:[
+  ["like","(filler)","…xullas, masalan","all","It was, like, so crazy."],["you know","(filler)","bilasanmi","all","It's, you know, hard to explain."],["I mean","(correction)","ya'ni, demoqchimanki","all","I mean, it's not bad."],
+  ["basically","in short","qisqasi","all","Basically, we lost."],["actually","in fact","aslida","all","Actually, I like it."],["literally","(emphasis)","rostdan ham, tom ma'noda","all","I literally died laughing."],
+  ["well","(pause)","xo'sh…","all","Well, I'm not sure."],["anyway","(change topic)","nima bo'lganda ham","all","Anyway, let's go."],["right?","isn't it?","to'g'rimi?","all","It's cool, right?"],["so yeah","(ending)","shunaqa gaplar","all","So yeah, that's what happened."]]}};
+const VOCAB_PAIRS=[["apartment","flat","kvartira"],["elevator","lift","lift"],["truck","lorry","yuk mashinasi"],["cookie","biscuit","pechenye"],["french fries","chips","kartoshka fri"],["chips","crisps","chips"],
+ ["vacation","holiday","ta'til"],["subway","underground","metro"],["pants","trousers","shim"],["sneakers","trainers","krossovka"],["gas","petrol","benzin"],["trash","rubbish","axlat"],["line","queue","navbat"],
+ ["cell phone","mobile phone","mobil telefon"],["soccer","football","futbol"],["candy","sweets","konfet"],["restroom","toilet","hojatxona"],["movie","film","kino"],["fall","autumn","kuz"],["eraser","rubber","o'chirg'ich"],
+ ["check","bill","hisob (kafeda)"],["parking lot","car park","avtoturargoh"],["sidewalk","pavement","piyodalar yo'lagi"],["zip code","postcode","pochta indeksi"]];
+const PRON_PAIRS=[["tomato","/təˈmeɪtoʊ/","/təˈmɑːtəʊ/"],["water","/ˈwɑːɾɚ/","/ˈwɔːtə/"],["schedule","/ˈskedʒuːl/","/ˈʃedjuːl/"],["can't","/kænt/","/kɑːnt/"],["dance","/dæns/","/dɑːns/"],
+ ["either","/ˈiːðɚ/","/ˈaɪðə/"],["garage","/ɡəˈrɑːʒ/","/ˈɡærɑːʒ/"],["vitamin","/ˈvaɪtəmɪn/","/ˈvɪtəmɪn/"],["privacy","/ˈpraɪvəsi/","/ˈprɪvəsi/"],["route","/raʊt/","/ruːt/"],["herb","/ɝːb/","/hɜːb/"],
+ ["leisure","/ˈliːʒɚ/","/ˈleʒə/"],["better","/ˈbeɾɚ/","/ˈbetə/"],["car","/kɑːr/","/kɑː/"],["hot","/hɑːt/","/hɒt/"],["data","/ˈdeɪɾə/","/ˈdeɪtə/"],["mobile","/ˈmoʊbəl/","/ˈməʊbaɪl/"],
+ ["advertisement","/ˌædvɚˈtaɪzmənt/","/ədˈvɜːtɪsmənt/"],["aluminum","/əˈluːmɪnəm/","/ˌæljəˈmɪniəm/"],["laboratory","/ˈlæbrəˌtɔːri/","/ləˈbɒrətri/"]];
+const ACCENT_LINES=["Could you tell me where the nearest station is?","I can't believe it's already half past eight.","We're going to the park after lunch.","My brother works at a bank in the city centre.",
+ "Would you like a cup of tea or coffee?","The weather is absolutely lovely today.","I'd rather stay at home and watch a film.","Let's grab something to eat before the class."];
+let spCat='red',spAcc='all';
+const spItems=()=>{const c=SPK[spCat];return c?c.items.map((x,i)=>({i,st:x[0],fo:x[1],uz:x[2],acc:x[3],ex:x[4]})).filter(x=>spAcc==='all'||x.acc==='all'||x.acc===spAcc):[]};
+const spAll=()=>Object.entries(SPK).flatMap(([k,c])=>c.items.map((x,i)=>({k,i,st:x[0],fo:x[1],uz:x[2],acc:x[3],ex:x[4]})));
+const spChar=acc=>acc&&acc!=='all'&&acc!==VCH().acc?charFor(acc,VCH().g):VCH();
+const accTag=a=>a==='all'?'':`<span class="acc-tag">${ACC[a].fl} ${ACC[a].n}</span>`;
+function spSay(k,i,what){const x=SPK[k].items[i];speak(what==='ex'?x[4]:x[0].replace(/[!?]$/,''),{ch:spChar(x[3]).id,rate:what==='slow'?.7:undefined})}
+VIEWS.speak=()=>{const cats=[...Object.entries(SPK).map(([k,c])=>[k,c.e+' '+c.n]),['vocab',"🇺🇸↔🇬🇧 So'zlar"],['pron','🇺🇸↔🇬🇧 Talaffuz']];
+ return `<section class="glass sec sp-hero"><h3>🗣️ Jonli ingliz tili <span class="mut small" style="font-weight:600">· Spoken English</span></h3>
+  <p class="mut small" style="margin-top:-4px">Darslikdagi emas — ko'chadagi, filmlardagi ingliz tili: qisqartmalar (I dunno, gonna), sleng va aksentlar. Har birini personaj o'z aksentida aytib beradi, siz takrorlaysiz.</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${[['all','🌍 Hammasi'],['us','🇺🇸 Amerika'],['uk','🇬🇧 Britaniya'],['au','🇦🇺 Avstraliya']].map(([k,t])=>`<button class="chipbtn ${spAcc===k?'on':''}" onclick="spAcc='${k}';go('speak')">${t}</button>`).join('')}</div>
+  <div class="grid g3" style="margin-top:12px">${['slang','accent','shadow'].map(gCard).join('')}</div></section>
+ <section class="glass sec"><div class="tabs sp-tabs">${cats.map(([k,t])=>`<button class="${spCat===k?'on':''}" onclick="spCat='${k}';go('speak')">${t}</button>`).join('')}</div>
+  ${SPK[spCat]?`<p class="mut small">${SPK[spCat].d}</p><div class="sp-list">${spItems().map(x=>`<div class="sp-item"><div class="sp-top"><b class="sp-st">${esc(x.st)}</b>${accTag(x.acc)}<span style="flex:1"></span>
+     <button class="ibtn" title="Tinglash" onclick="spSay('${spCat}',${x.i})">🔊</button><button class="ibtn" title="Sekin" onclick="spSay('${spCat}',${x.i},'slow')">🐢</button><button class="ibtn" title="Takrorlash" onclick="spPractice('${spCat}',${x.i})">🎤</button><button class="ibtn" title="Kartochkaga qo'shish" onclick="spAdd('${spCat}',${x.i},this)">➕</button></div>
+     <div class="sp-fo">= <i>${esc(x.fo)}</i> · 🇺🇿 ${esc(x.uz)}</div><div class="sp-ex" onclick="spSay('${spCat}',${x.i},'ex')">💬 “${esc(x.ex)}” <span class="mut">▶</span></div></div>`).join('')}</div>`:''}
+  ${spCat==='vocab'?`<p class="mut small">Bir narsa — ikki xil nom. Amerikada va Britaniyada boshqa-boshqa so'z ishlatiladi.</p><div class="sp-list">${VOCAB_PAIRS.map(([a,b,u],i)=>`<div class="sp-item pair"><div><span class="acc-tag">🇺🇸</span> <b>${esc(a)}</b> <button class="ibtn sm" onclick="speak('${esc(a).replace(/'/g,"\\'")}',{ch:charFor('us',VCH().g).id})">🔊</button></div><div><span class="acc-tag">🇬🇧</span> <b>${esc(b)}</b> <button class="ibtn sm" onclick="speak('${esc(b).replace(/'/g,"\\'")}',{ch:charFor('uk',VCH().g).id})">🔊</button></div><div class="mut small">🇺🇿 ${esc(u)}</div></div>`).join('')}</div>`:''}
+  ${spCat==='pron'?`<p class="mut small">Bir xil yoziladi, lekin boshqacha aytiladi. Ikkala aksentda tinglab, farqini seziring.</p><div class="sp-list">${PRON_PAIRS.map(([w,us,uk],i)=>`<div class="sp-item pair"><div><b class="sp-st">${esc(w)}</b></div><div><span class="acc-tag">🇺🇸</span> <span class="ipa">${us}</span> <button class="ibtn sm" onclick="speak('${w.replace(/'/g,"\\'")}',{ch:charFor('us',VCH().g).id})">🔊</button></div><div><span class="acc-tag">🇬🇧</span> <span class="ipa">${uk}</span> <button class="ibtn sm" onclick="speak('${w.replace(/'/g,"\\'")}',{ch:charFor('uk',VCH().g).id})">🔊</button></div><button class="btn ghost sm" onclick="spBoth('${w.replace(/'/g,"\\'")}')">🇺🇸→🇬🇧</button></div>`).join('')}</div>`:''}
+ </section>`};
+async function spBoth(w){await speak(w,{ch:charFor('us',VCH().g).id});await new Promise(r=>setTimeout(r,350));speak(w,{ch:charFor('uk',VCH().g).id})}
+function spAdd(k,i,btn){const x=SPK[k].items[i];const en=norm(x[0].split(' / ')[0]);if(!en)return;
+  const ws=addWord({en,uz:x[2],level:'B1',ipa:'',def:`🗣️ Ko'cha tili: “${x[0]}” = ${x[1]}${x[3]!=='all'?' · '+ACC[x[3]].n+' aksenti':''}`,ex:x[4]});
+  if(ws.length){sfx.ok();toast(`➕ “${x[0]}” kartochkalarga qo'shildi`);if(btn)btn.textContent='✅'}else toast('Bu ibora allaqachon bor')}
+/* Takrorlash: ko'cha shaklini ham, rasmiy shaklini ham, misol gapni ham qabul qiladi */
+function spScore(targets,alts){let best={score:0,heard:alts[0]?.t||'',t:targets[0]};targets.forEach(t=>{const r=scorePron(t,alts);if(r.score>best.score)best={...r,t}});return best}
+function spPractice(k,i){const x=SPK[k].items[i];G.open('🎤 Takrorlang');const ch=spChar(x[3]);
+  $('#gBody').innerHTML=`<div class="stagebox" style="text-align:center"><div class="mut small">${ch.fl} ${ch.n} aytadi:</div><div class="bigword" style="font-size:40px">${esc(x[0])}</div><div class="subword">= ${esc(x[1])} · 🇺🇿 ${esc(x[2])}</div>
+   <div class="sp-ex" style="margin:10px auto;max-width:420px" id="spEx">💬 “${esc(x[4])}”</div>
+   <div class="pron-act"><button class="ibtn" style="width:56px;height:56px;font-size:24px" id="spL">🔊</button><button class="mic" id="spM">🎤</button><button class="ibtn" style="width:56px;height:56px;font-size:24px" id="spE" title="Misol gap">💬</button></div>
+   <div class="pres" id="spR"><div class="mut">Tinglang, so'ng 🎤 bosib iborani yoki misol gapni takrorlang</div></div></div>`;
+  $('#spL').onclick=()=>spSay(k,i);$('#spE').onclick=$('#spEx').onclick=()=>spSay(k,i,'ex');setTimeout(()=>spSay(k,i),300);
+  const mic=$('#spM'),R=$('#spR');mic.onclick=async()=>{if(mic.classList.contains('rec')){stopListen();return}mic.classList.add('rec');R.innerHTML='<div class="fred" style="font-size:20px">🎙️ Gapiring...</div>';let alts;
+    try{alts=await listen()}catch(err){mic.classList.remove('rec');R.innerHTML=`<div style="color:#fb7185">⚠️ ${MICERR[err]||err}</div>`;return}mic.classList.remove('rec');
+    if(!alts.length){R.innerHTML=`<div style="color:#fb7185">${MICERR['no-speech']}</div>`;return}
+    const r=spScore([x[0],x[1],x[4]],alts),col=r.score>=85?'#4ade80':r.score>=70?'#a3e635':r.score>=50?'#fbbf24':'#fb7185';
+    R.innerHTML=`<div class="score" style="color:${col}">${r.score}%</div><div class="fred">${r.score>=85?'🌟 Xuddi ona tilidagidek!':r.score>=70?'👏 Yaxshi!':r.score>=50?'🙂 Yaqin, yana urinib ko\'ring':'💪 Tinglab, qayta ayting'}</div>
+     <div class="small mut" style="margin-top:6px">Eshitildi: “<b style="color:#fff">${esc(r.heard)}</b>”</div>${r.t===x[1]&&r.score>=70?`<div class="tip">💡 Siz rasmiy shaklda aytdingiz. Ko'chada tezroq, qo'shib aytiladi: <b>${esc(x[0])}</b></div>`:''}`;
+    if(r.score>=70){sfx.ok();addXP(2);if(r.score>=85)confetti(40)}else sfx.bad()}}
+/* O'yin 1: Sleng viktorinasi */
+function gSlang(){const pool=shuffle(spAll().filter(x=>spAcc==='all'||x.acc==='all'||x.acc===spAcc)).slice(0,10);if(pool.length<4)return toast("Iboralar yetarli emas");let q=0,ok=0,score=0;G.open('😎 Sleng viktorinasi');
+  const next=()=>{if(q>=pool.length)return G.finish('slang',{score,ok,total:pool.length});const x=pool[q],mode=Math.random()<.5?'uz':'fo';const ans=mode==='uz'?x.uz:x.fo;
+    const opts=shuffle([ans,...shuffle(spAll().filter(y=>(mode==='uz'?y.uz:y.fo)!==ans)).slice(0,3).map(y=>mode==='uz'?y.uz:y.fo)]);G.hud(`<span class="chip">${q+1}/${pool.length}</span><span class="chip">✅ ${ok}</span><span class="chip">⭐ ${score}</span>`);
+    $('#gBody').innerHTML=`<div class="stagebox" style="text-align:center"><div class="mut small">${mode==='uz'?"Bu nimani anglatadi?":'Rasmiy (darslikdagi) shakli qaysi?'} ${accTag(x.acc)}</div><div class="bigword" style="font-size:38px">${esc(x.st)}</div>
+     <div class="sp-ex" style="margin:8px auto;max-width:420px">💬 “${esc(x.ex)}”</div><div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div></div>`;
+    speak(x.ex,{ch:spChar(x.acc).id});$$('#gBody .opt').forEach(b=>b.onclick=()=>{const good=b.textContent===ans;$$('#gBody .opt').forEach(o=>{o.disabled=true;if(o.textContent===ans)o.classList.add('ok')});
+      if(good){ok++;score+=10;sfx.ok()}else{b.classList.add('no');sfx.bad()}q++;setTimeout(next,good?900:1700)})};next()}
+/* O'yin 2: Aksentni top — qaysi davlatdan? */
+function gAccent(){const accs=['us','uk','au','in'],N=8;let q=0,ok=0,score=0;G.open('🌍 Aksentni top');
+  const next=()=>{if(q>=N)return G.finish('accent',{score,ok,total:N});const acc=rnd(accs),ch=VCHARS.filter(c=>c.acc===acc),c=rnd(ch),line=rnd(ACCENT_LINES);
+    G.hud(`<span class="chip">${q+1}/${N}</span><span class="chip">✅ ${ok}</span>`);
+    $('#gBody').innerHTML=`<div class="stagebox" style="text-align:center"><div class="fred" style="font-size:22px">Bu odam qaysi aksentda gapiryapti?</div><div class="sp-ex" style="margin:10px auto;max-width:440px">“${esc(line)}”</div>
+     <button class="mic" style="background:linear-gradient(135deg,#06b6d4,#7c5cff)" id="acP">🔊</button><div class="opts" style="margin-top:14px">${accs.map(a=>`<button class="opt" data-a="${a}">${ACC[a].fl} ${ACC[a].n}</button>`).join('')}</div><div id="acR" class="small mut" style="margin-top:8px"></div></div>`;
+    const play=()=>speak(line,{ch:c.id});$('#acP').onclick=play;play();
+    $$('#gBody .opt').forEach(b=>b.onclick=()=>{const good=b.dataset.a===acc;$$('#gBody .opt').forEach(o=>{o.disabled=true;if(o.dataset.a===acc)o.classList.add('ok')});if(good){ok++;score+=15;sfx.ok()}else{b.classList.add('no');sfx.bad()}
+      $('#acR').innerHTML=`${c.fl} <b>${c.n}</b> — ${c.d}. ${acc==='us'?"Amerikaliklar <b>r</b> harfini aniq aytadi, <b>t</b> ni ko'pincha yumshoq <b>d</b> qiladi (water → “wadder”).":acc==='uk'?"Britanlar so'z oxiridagi <b>r</b> ni aytmaydi (car → “kaa”), <b>t</b> aniq.":acc==='au'?"Avstraliyaliklarda <b>ay</b> tovushi <b>oy</b> ga yaqin (today → “to-dye”).":"Hind aksentida <b>t</b>, <b>d</b> qattiqroq, ritm bir tekis."}`;q++;setTimeout(next,2600)})};next()}
+/* O'yin 3: Soya (shadowing) — eshit va darhol bir xil ohangda takrorla */
+function gShadow(){const pool=shuffle(spAll().filter(x=>x.ex&&(spAcc==='all'||x.acc==='all'||x.acc===spAcc))).slice(0,6);let q=0,ok=0,score=0;G.open('🎧 Soya mashqi');
+  const next=()=>{if(q>=pool.length)return G.finish('shadow',{score,ok,total:pool.length});const x=pool[q],ch=spChar(x.acc);G.hud(`<span class="chip">${q+1}/${pool.length}</span><span class="chip">⭐ ${score}</span>`);
+    $('#gBody').innerHTML=`<div class="stagebox" style="text-align:center"><div class="mut small">${ch.fl} ${ch.n} aytadi — xuddi shunday tez va ohangda takrorlang</div><div class="bigword" style="font-size:28px;line-height:1.25">${esc(x.ex)}</div>
+     <div class="subword">${esc(x.st)} = ${esc(x.fo)} · 🇺🇿 ${esc(x.uz)}</div><div class="pron-act"><button class="ibtn" style="width:56px;height:56px;font-size:24px" id="shL">🔊</button><button class="mic" id="shM">🎤</button><button class="btn ghost" id="shS">⏭</button></div><div class="pres" id="shR"></div></div>`;
+    const play=()=>speak(x.ex,{ch:ch.id});$('#shL').onclick=play;play();$('#shS').onclick=()=>{q++;next()};
+    const mic=$('#shM');mic.onclick=async()=>{if(mic.classList.contains('rec')){stopListen();return}mic.classList.add('rec');$('#shR').innerHTML='<div class="fred">🎙️ Gapiring...</div>';let alts;
+      try{alts=await listen()}catch(err){mic.classList.remove('rec');$('#shR').innerHTML=`<div style="color:#fb7185">⚠️ ${MICERR[err]||err}</div>`;return}mic.classList.remove('rec');
+      if(!alts.length){$('#shR').innerHTML=`<div style="color:#fb7185">${MICERR['no-speech']}</div>`;return}const r=spScore([x.ex],alts);const good=r.score>=65;
+      $('#shR').innerHTML=`<div class="score" style="color:${good?'#4ade80':'#fbbf24'}">${r.score}%</div><div class="small mut">Eshitildi: “<b style="color:#fff">${esc(r.heard)}</b>”</div>`;
+      if(good){ok++;score+=r.score;sfx.ok();q++;setTimeout(next,1500)}else sfx.bad()}};next()}
+Object.assign(GAMES,{slang:{e:'😎',n:'Sleng viktorinasi',d:"Ko'cha tili va iboralar ma'nosini toping",c:'#14b8a6',run:()=>gSlang()},
+ accent:{e:'🌍',n:'Aksentni top',d:"🇺🇸 🇬🇧 🇦🇺 🇮🇳 — qaysi aksent ekanini eshitib toping",c:'#0ea5e9',run:()=>gAccent()},
+ shadow:{e:'🎧',n:'Soya mashqi',d:"Ona tilidagidek tez gapirishni o'rganing",c:'#d946ef',voice:1,run:()=>gShadow()}});
+
 load();ensureChal();checkAch();save();setTimeout(()=>go('home'));
 setInterval(()=>{reminderTick();const c=$('[data-cd]');if(c){const l=new Date();l.setHours(24,0,0,0);c.textContent='⏳ '+fmtLeft(l-Date.now())}if(S.chal&&S.chal.date!==dkey()){ensureChal();if(cur==='home')go('home')}},30000);
 setTimeout(()=>{reminderTick();const due=dueWords().length;if(due>=10&&!S.notifs.some(n=>n.dk===dkey())){notify('🧠',`${due} ta so'z takrorlashni kutmoqda`,"Hozir takrorlasangiz, ular uzoq muddatli xotiraga o'tadi.");S.notifs[0].dk=dkey();save()}},1500);
