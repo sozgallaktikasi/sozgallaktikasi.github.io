@@ -401,7 +401,7 @@ function freshState(){
   };
 }
 function mkWord(o,id){
-  return {id:id||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),en:o.en,uz:o.uz||'',ru:o.ru||'',pos:o.pos||'',level:o.level||'B1',ipa:o.ipa||'',audio:o.audio||'',audioUs:o.audioUs,audioUk:o.audioUk,def:o.def||'',ex:o.ex||'',added:o.added||Date.now(),
+  return {id:id||('w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),en:o.en,uz:o.uz||'',ru:o.ru||'',pos:o.pos||'',unit:o.unit||'',level:o.level||'B1',ipa:o.ipa||'',audio:o.audio||'',audioUs:o.audioUs,audioUk:o.audioUk,def:o.def||'',ex:o.ex||'',added:o.added||Date.now(),
     srs:{ef:2.5,reps:0,interval:0,due:Date.now(),lapses:0},st:{seen:0,ok:0,bad:0,pron:0}};
 }
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.words){S=freshState();setTimeout(()=>notify('👋',"Xush kelibsiz, kosmonavt!","Birinchi so'zlaringizni qo'shing: daftaringizni rasmga oling yoki qo'lda yozing."),600)}
@@ -421,7 +421,8 @@ function srs(w,q){const s=w.srs;
   s.ef=Math.max(1.3,s.ef+(.1-(5-q)*(.08+(5-q)*.02)));}
 function stageOf(w){const i=w.srs.interval;if(!w.st.seen)return 0;if(i<3)return 1;if(i<7)return 2;if(i<21)return 3;return 4}
 const STAGES=['Yangi',"O'rganilmoqda",'Takrorlanmoqda','Yodlangan','Mustahkam'];
-const dueWords=()=>S.words.filter(w=>w.srs.due<=Date.now());
+const pool0=()=>{const u=S.focusUnit;if(!u)return S.words;const p=S.words.filter(w=>w.unit===u);return p.length>=4?p:S.words};
+const dueWords=()=>pool0().filter(w=>w.srs.due<=Date.now());
 
 /* ---------- XP, seriya, yutuqlar ---------- */
 function lvlInfo(xp){let l=1,need=100,acc=0;while(xp>=acc+need){acc+=need;l++;need=100+(l-1)*50}return{l,cur:xp-acc,need}}
@@ -754,7 +755,15 @@ async function ocrGrid(img,sc,angle,onStage){const W=Math.round(img.width*sc),H=
   grid.rows.forEach((r,i)=>{const L=en[i].text.replace(/^[\s|]*\d{1,3}\s*[.,)]?\s*/,'');const {en:e,pos}=cleanEn(L);const t=tr[i].text;
     if(HEAD.test(e)||HEAD.test(norm(t)))return;if(!e||e.length<2){if(t&&rows.length){rows[rows.length-1].tr+=' '+t}return}
     rows.push({en:e,pos,tr:t,conf:Math.min(en[i].conf||0,tr[i].conf||100)})});
-  return rows.length>=2?{rows,preview:trC.canvas}:null}
+  // Jadval ustidagi sarlavha (masalan "UNIT 2. MENTAL AND PHYSICAL DEVELOPMENT") — to'plam nomi uchun
+  let title='';try{const xm=(grid.en.xa+grid.tr.xb)/2,top=Math.min(...grid.rows.map(r=>r.T.f(xm)));if(top>H*.04){const y0=Math.max(0,Math.round(top-H*.2)),h=Math.round(top-y0-4);
+    const c=document.createElement('canvas');c.width=W;c.height=h;const cx=c.getContext('2d'),id=cx.createImageData(W,h);for(let y=0;y<h;y++)for(let x=0;x<W;x++){const v=G[(y0+y)*W+x],j=(y*W+x)*4;id.data[j]=id.data[j+1]=id.data[j+2]=v;id.data[j+3]=255}cx.putImageData(id,0,0);
+    onStage("🏷️ Sarlavha o'qilmoqda...",.98);title=findTitle((await wk.recognize(c)).data.text)}}catch(e){}
+  return rows.length>=2?{rows,title,preview:trC.canvas}:null}
+function findTitle(t){const L=String(t||'').split(/\n/).map(x=>x.replace(/[^A-Za-z0-9 .,'’-]/g,' ').replace(/\s+/g,' ').trim()).filter(x=>/[A-Za-z]{3}/.test(x));const tc=x=>x.toLowerCase().replace(/^\w/,c=>c.toUpperCase());
+  const i=L.findIndex(x=>/\b(unit|lesson|module|chapter|topic)\s*\d+/i.test(x));if(i>=0){const m=L[i].match(/\b(unit|lesson|module|chapter|topic)\s*(\d+)\.?\s*(.*)$/i);let rest=(m[3]||'').trim();
+    if(rest.length<4&&L[i+1]&&L[i+1].length<70&&!HEAD.test(norm(L[i+1].split(' ')[0])))rest=L[i+1];return (tc(m[1])+' '+m[2]+(rest?'. '+tc(rest.replace(/[.\s]+$/,'')):'')).slice(0,70)}return''}
+const qual=rows=>rows.length?rows.length*(rows.reduce((a,r)=>a+(r.conf||0),0)/rows.length):0;
 let ocrWorker2=null,ocrLangs2='',ocrLog2=null;
 async function getOCR2(langs){await loadScript(TESS);if(ocrWorker2&&ocrLangs2===langs)return ocrWorker2;if(ocrWorker2)try{await ocrWorker2.terminate()}catch(e){}
   ocrWorker2=await Tesseract.createWorker(langs,1,{logger:m=>ocrLog2&&ocrLog2(m)});ocrLangs2=langs;return ocrWorker2}
@@ -765,13 +774,14 @@ async function ocrFile(file,onStage){onStage("🧪 Rasm tayyorlanmoqda: kattalas
   const img=await loadBitmap(file);const big=Math.max(img.width,img.height);const sc=Math.max(.5,Math.min(3,3000/big));
   const ss=Math.min(1,900/big),sw=Math.round(img.width*ss),sh=Math.round(img.height*ss);const angle=estimateSkew(grayOf(img,sw,sh),sw,sh);
   onStage("🛰️ Matn tanib olish moduli yuklanmoqda (birinchi marta ~20 soniya)...",.12);
-  try{const g=await ocrGrid(img,sc,angle,onStage);if(g)return{cands:toCands(g.rows),mode:'grid',angle}}catch(e){console.warn('grid',e)}
+  let gr=null;try{gr=await ocrGrid(img,sc,angle,onStage);const mc=gr?gr.rows.reduce((a,r)=>a+r.conf,0)/gr.rows.length:0;if(gr&&gr.rows.length>=3&&mc>=45)return{cands:toCands(gr.rows),mode:'grid',angle,title:gr.title}}catch(e){console.warn('grid',e)}
   const W=Math.round(img.width*sc),H=Math.round(img.height*sc);const G=grayOf(img,W,H,angle);const cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const cx=cv.getContext('2d'),id=cx.createImageData(W,H);for(let i=0,j=0;i<G.length;i++,j+=4){id.data[j]=id.data[j+1]=id.data[j+2]=G[i];id.data[j+3]=255}cx.putImageData(id,0,0);
   const wk=await getOCR('eng');ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Matn o'qilmoqda... ${Math.round(m.progress*100)}%`,.2+m.progress*.75)};
   await wk.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});const {data}=await wk.recognize(cv);ocrLog=null;
-  const tbl=parseTable(wordsOf(data),W);if(tbl)return{cands:toCands(tbl.rows),mode:'columns',angle};
-  await wk.setParameters({tessedit_pageseg_mode:'4'});const d2=(await wk.recognize(cv)).data;return{cands:toCands(parseList(d2.text)),mode:'lines',angle}}
+  const tbl=parseTable(wordsOf(data),W),title=(gr&&gr.title)||findTitle(data.text);
+  if(gr&&(!tbl||qual(gr.rows)>=qual(tbl.rows)))return{cands:toCands(gr.rows),mode:'grid',angle,title};if(tbl)return{cands:toCands(tbl.rows),mode:'columns',angle,title};
+  await wk.setParameters({tessedit_pageseg_mode:'4'});const d2=(await wk.recognize(cv)).data;return{cands:toCands(parseList(d2.text)),mode:'lines',angle,title}}
 
 /* ---------- Konfetti va yulduzlar ---------- */
 const fx=$('#fx'),fxc=fx.getContext('2d');let parts=[];
@@ -845,7 +855,7 @@ VIEWS.games=()=>`<section class="glass sec"><h3>🎮 O'yinlar galaktikasi</h3><p
 function ask(icon,title,html,btns){return new Promise(res=>{const d=document.createElement('div');d.className='ask-bg';
   d.innerHTML=`<div class="ask glass"><div class="big">${icon}</div><h3>${title}</h3><div class="mut small">${html}</div><div class="row">${btns.map(([t,c],i)=>`<button class="btn ${c||''}" data-i="${i}">${t}</button>`).join('')}</div></div>`;
   d.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;d.parentNode.removeChild(d);res(+b.dataset.i)};document.body.appendChild(d)})}
-let addTab='photo',cands=[],useRu=false;
+let addTab='photo',cands=[],useRu=false,ocrTitle='';
 VIEWS.add=()=>`<section class="glass sec"><h3>➕ So'z qo'shish</h3>
  <div class="tabs">${[['photo','📷 Rasmdan'],['manual','✍️ Qo\'lda'],['text','📋 Matndan']].map(([k,t])=>`<button class="${addTab===k?'on':''}" onclick="addTab='${k}';go('add')">${t}</button>`).join('')}</div>
  ${addTab==='photo'?`<div class="drop" onclick="$('#imgIn').click()"><div class="big">📸</div><h3 style="justify-content:center">So'zlar varag'ini rasmga oling</h3><p class="mut small">Daftar, kitob yoki ro'yxat rasmini yuklang. "apple - olma" ko'rinishidagi qatorlar avtomatik tarjimasi bilan ajratiladi. Har bir so'zning imlosi tekshiriladi, darajasi (A1–C2) va talaffuzi aniqlanadi.</p><button class="btn pk">📷 Kamera / Rasm tanlash</button></div>
@@ -860,20 +870,21 @@ $('#imgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   const box=$('#ocrBox');box.innerHTML=`<div class="ocr-stage"><img id="ocrImg"><div style="flex:1"><b id="ocrSt">🛰️ Boshlanmoqda...</b><div class="prog" style="margin-top:8px"><i id="ocrP"></i></div><div class="mut small" style="margin-top:6px">Jadval chiziqlari topiladi, har bir katak to'g'rilanib alohida o'qiladi, noaniq kataklar kattalashtirib qayta o'qiladi.</div></div></div>`;
   $('#ocrImg').src=URL.createObjectURL(f);box.scrollIntoView({behavior:'smooth',block:'center'});const t0=Date.now();
   try{const r=await ocrFile(f,(msg,p)=>{const st=$('#ocrSt'),pr=$('#ocrP');if(st)st.textContent=msg;if(pr&&p!=null)pr.style.width=Math.round(p*100)+'%'});
-    cands=r.cands;if(!cands.length){$('#ocrSt').textContent="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";return}
+    cands=r.cands;ocrTitle=r.title||'';if(!cands.length){$('#ocrSt').textContent="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";return}
     await afterCands(box,`📸 ${Math.round((Date.now()-t0)/1000)} soniyada o'qildi · usul: ${{grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[r.mode]}`)}
   catch(err){console.error(err);$('#ocrSt').textContent="❌ Xatolik: internetni tekshiring ("+err+")"}};
 async function afterCands(box,note){useRu=false;const nRu=cands.filter(c=>c.ru).length;
   if(nRu){const ex=cands.find(c=>c.ru);useRu=(await ask('🇷🇺',"Ruscha tarjimalar ham bor!",`Ro'yxatda <b>${nRu} ta</b> so'zning ruscha tarjimasi topildi (masalan: <b>${esc(ex.en)}</b> — ${esc(ex.ru)}).<br>Ularni ham kartochkalarga qo'shaymi?`,[["✅ Ha, qo'sh",'gr'],["❌ Yo'q, faqat o'zbekcha",'ghost']]))===0}
   renderCands(box,note)}
-function textCands(){cands=toCands(parseList($('#tIn').value));afterCands($('#tBox'))}
+function textCands(){ocrTitle='';cands=toCands(parseList($('#tIn').value));afterCands($('#tBox'))}
 function renderCands(box,note){if(!cands.length){box.innerHTML='<div class="mut">Hech narsa topilmadi.</div>';return}const low=cands.filter(c=>c.conf<70).length;
   box.innerHTML=`${note?`<div class="mut small" style="margin-bottom:6px">${note}</div>`:''}<div class="row" style="margin-bottom:10px"><b>${cands.length} ta so'z topildi.</b><span class="mut small">${low?`🟡 ${low} tasi sariq belgilangan — tekshirib qo'ying.`:"Tekshiring, tahrirlang va qo'shing."}</span><span style="flex:1"></span><button class="btn ghost sm" onclick="$$('.cand input[type=checkbox]').forEach(c=>c.checked=!c.checked)">⇄ Belgilash</button></div>
+   <label class="small mut" style="display:block;margin-bottom:10px">📁 To'plam nomi (mavzu bo'yicha mashq qilish va sinfga ulashish uchun)<input id="cUnit" list="unitList" value="${esc(ocrTitle||'')}" placeholder="masalan: Unit 2"></label><datalist id="unitList">${[...new Set(S.words.map(w=>w.unit).filter(Boolean))].map(u=>`<option value="${esc(u)}">`).join('')}</datalist>
    <div id="cList">${cands.map((c,i)=>`<div class="cand ${useRu?'ru3':''} ${c.conf<70?'low':''}" id="cd${i}" title="Ishonch: ${c.conf}%"><input type="checkbox" checked><input type="text" class="enIn" value="${esc(c.en)}"><input type="text" class="uzIn" value="${esc(c.uz)}" placeholder="🇺🇿 tarjima (avto)">${useRu?`<input type="text" class="ruIn" value="${esc(c.ru||'')}" placeholder="🇷🇺 ruscha">`:''}<div class="info mut">${c.pos?`<span class="pos">${POSUZ[c.pos]||c.pos}</span> `:''}${S.words.some(w=>w.en===c.en)?'⚠️ bor':'⏳'}</div></div>`).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn gr" id="cAdd" onclick="addCands()">🚀 Tahlil qilib qo'shish</button><div class="prog" style="flex:1"><i id="cP"></i></div></div>`}
 async function addCands(){const rows=$$('.cand').filter(r=>r.querySelector('input[type=checkbox]').checked);if(!rows.length)return toast('Hech narsa tanlanmadi');$('#cAdd').disabled=true;let n=0,done=0,fixed=0;
   const work=rows.map(r=>async()=>{const en=r.querySelector('.enIn'),uz=r.querySelector('.uzIn'),ru=r.querySelector('.ruIn'),c=cands[+r.id.slice(2)]||{};const info=r.querySelector('.info');info.textContent='🔍...';
-    const a=await analyze(en.value,uz.value.trim());a.pos=c.pos||'';a.ru=ru?ru.value.trim():'';if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);
+    const a=await analyze(en.value,uz.value.trim());a.pos=c.pos||'';a.ru=ru?ru.value.trim():'';a.unit=($('#cUnit')?.value||'').trim();if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);
     info.innerHTML=ws.length?`${lvlTag(a.level)} ${a.fixed?`<span class="fix">✏️ ${esc(a.orig)}→${esc(a.en)}</span>`:'✅'}${ws.length>1?` <b>${ws.length} ma'no</b>`:''}`:'⚠️ bor';n+=ws.length;if(!uz.value&&a.uz)uz.value=a.uz;done++;$('#cP').style.width=done/rows.length*100+'%'});
   for(let i=0;i<work.length;i+=3)await Promise.all(work.slice(i,i+3).map(f=>f()));
   save();sfx.win();if(n)confetti(80);toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false}
@@ -887,7 +898,7 @@ async function manualAdd(){const en=$('#mEn').value.trim();if(!en)return;$('#mBt
 
 /* ---------- So'zlar ro'yxati ---------- */
 let wFilter='all',wQuery='',selMode=false;const sel=new Set();
-const wList=()=>S.words.filter(w=>(wFilter==='all'||w.level===wFilter||(wFilter==='due'&&w.srs.due<=Date.now()))&&(!wQuery||w.en.includes(wQuery)||(w.uz||'').toLowerCase().includes(wQuery))).sort((a,b)=>b.added-a.added);
+const wList=()=>S.words.filter(w=>(typeof wUnit==='undefined'||wUnit==='all'||(w.unit||'')===wUnit)&&(wFilter==='all'||w.level===wFilter||(wFilter==='due'&&w.srs.due<=Date.now()))&&(!wQuery||w.en.includes(wQuery)||(w.uz||'').toLowerCase().includes(wQuery))).sort((a,b)=>b.added-a.added);
 const rw=()=>{if(cur==='words')$('#view').innerHTML=VIEWS.words()};
 function rowTap(id){if(!selMode)return openWord(id);sel.has(id)?sel.delete(id):sel.add(id);rw()}
 function toggleSel(){selMode=!selMode;sel.clear();rw()}
@@ -910,13 +921,13 @@ VIEWS.words=()=>{const L=wList();
 function openWord(id){const w=S.words.find(x=>x.id===id);if(!w)return;G.open('🔭 '+w.en);const acc=w.st.seen?Math.round(w.st.ok/w.st.seen*100):0;
   $('#gBody').innerHTML=`<div class="stagebox"><div id="pp"></div>
    <div class="glass" style="padding:16px;margin-top:16px"><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
-    <label class="small mut">Inglizcha<input id="eEn" value="${esc(w.en)}"></label><label class="small mut">Tarjima<input id="eUz" value="${esc(w.uz)}"></label><label class="small mut">🇷🇺 Ruscha (ixtiyoriy)<input id="eRu" value="${esc(w.ru||'')}"></label>
+    <label class="small mut">Inglizcha<input id="eEn" value="${esc(w.en)}"></label><label class="small mut">Tarjima<input id="eUz" value="${esc(w.uz)}"></label><label class="small mut">🇷🇺 Ruscha (ixtiyoriy)<input id="eRu" value="${esc(w.ru||'')}"></label><label class="small mut">📁 To'plam<input id="eUn" list="unitList" value="${esc(w.unit||'')}" placeholder="masalan: Unit 2"></label>
     <label class="small mut">Daraja<select id="eLv">${LEVELS.map(l=>`<option ${l===w.level?'selected':''}>${l}</option>`).join('')}</select></label>
     <div class="small mut">Holat: <b style="color:#fff">${STAGES[stageOf(w)]}</b><br>Aniqlik: <b style="color:#fff">${acc}%</b> · Talaffuz rekordi: <b style="color:#fff">${w.st.pron||0}%</b><br>Keyingi takrorlash: <b style="color:#fff">${w.srs.due<=Date.now()?'hozir':new Date(w.srs.due).toLocaleDateString()}</b></div></div>
     ${w.def?`<div class="mut small" style="margin-top:10px">📖 ${esc(w.def)}</div>`:''}${w.ex?`<div class="mut small">💬 “${esc(w.ex)}”</div>`:''}
     <div class="row" style="margin-top:12px"><button class="btn gr sm" onclick="saveWord('${id}')">💾 Saqlash</button><button class="btn ghost sm" onclick="reAnalyze('${id}')">🔄 Qayta tahlil</button><span style="flex:1"></span><button class="btn ghost sm" style="color:#fb7185" onclick="delWord('${id}')">🗑 O'chirish</button></div></div></div>`;
   pronPanel($('#pp'),w,{mode:'pron'})}
-function saveWord(id){const w=S.words.find(x=>x.id===id);w.en=norm($('#eEn').value)||w.en;w.level=$('#eLv').value;w.ru=$('#eRu').value.trim();const ms=splitMeanings($('#eUz').value);w.uz=ms[0]||'';
+function saveWord(id){const w=S.words.find(x=>x.id===id);w.en=norm($('#eEn').value)||w.en;w.level=$('#eLv').value;w.ru=$('#eRu').value.trim();w.unit=$('#eUn').value.trim();const ms=splitMeanings($('#eUz').value);w.uz=ms[0]||'';
   let n=0;ms.slice(1).forEach(m=>{if(!S.words.some(x=>x.en===w.en&&(x.uz||'').toLowerCase()===m.toLowerCase())){S.words.push(Object.assign(mkWord({...w,uz:m}),{added:Date.now()}));n++}});
   save();toast(n?`💾 Saqlandi · ${n+1} ta ma'no alohida kartochka bo'ldi`:'💾 Saqlandi');G.close()}
 async function reAnalyze(id){const w=S.words.find(x=>x.id===id);toast('🔍 Tahlil qilinmoqda...');const a=await analyze(w.en,w.uz);Object.assign(w,{en:a.en,level:a.level,ipa:a.ipa||w.ipa,audio:a.audio||w.audio,def:a.def||w.def,ex:a.ex||w.ex,uz:w.uz||a.uz});save();openWord(id);toast(`✅ ${a.level} daraja${a.fixed?' · imlo tuzatildi':''}`)}
@@ -988,7 +999,7 @@ const G={cleanup:null,
      <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>${rec&&score?'<div style="color:var(--gold);font-weight:800">🎉 Yangi rekord!</div>':''}
      <div class="kpis"><div class="kpi"><b>${score}</b><span>Ochko</span></div><div class="kpi"><b>${ok}/${total}</b><span>To'g'ri</span></div><div class="kpi"><b>+${st*3}</b><span>💎</span></div></div>${extra}
      <div class="row" style="justify-content:center"><button class="btn" onclick="GAMES.${id}.run()">🔁 Qayta o'ynash</button><button class="btn ghost" onclick="G.close()">🏠 Chiqish</button></div></div>`}};
-function pick(n,needUz=true){let pool=S.words.filter(w=>!needUz||w.uz);if(pool.length<4){toast("Kamida 4 ta tarjimali so'z kerak. Avval so'z qo'shing!");return null}
+function pick(n,needUz=true){let pool=pool0().filter(w=>!needUz||w.uz);if(pool.length<4){toast("Kamida 4 ta tarjimali so'z kerak. Avval so'z qo'shing!");return null}
   const now=Date.now();pool=shuffle(pool).sort((a,b)=>{const da=a.srs.due<=now,db=b.srs.due<=now;if(da!==db)return db-da;const ea=(a.st.bad+1)/(a.st.ok+1),eb=(b.st.bad+1)/(b.st.ok+1);return eb-ea+(Math.random()-.5)*.8});
   const seenEn=new Set(),seenUz=new Set();return pool.filter(w=>{const u=(w.uz||'').toLowerCase();if(seenEn.has(w.en)||(u&&seenUz.has(u)))return false;seenEn.add(w.en);if(u)seenUz.add(u);return true}).slice(0,n)}
 /* Chalg'ituvchi javoblar: shu so'zning boshqa ma'nolari va bir xil tarjimali so'zlar chiqmaydi */
@@ -1263,5 +1274,6 @@ async function installApp(){if(instEv){instEv.prompt();await instEv.userChoice;i
 function installHTML(){if(isStandalone()||S.hideInstall||!(instEv||isIOS))return'';return `<section class="glass sec row" style="justify-content:space-between;background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(34,211,238,.18))"><div><h3 style="margin:0">📲 Telefonga o'rnating</h3><div class="mut small">Bosh ekrandan bir bosishda oching — xuddi oddiy ilova kabi.</div></div><div class="row"><button class="btn gr" onclick="installApp()">O'rnatish</button><button class="btn ghost sm" onclick="S.hideInstall=1;save();go('home')">✕</button></div></section>`}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))G.close()});
 </script>
+<script src="pro.js"></script>
 </body>
 </html>
