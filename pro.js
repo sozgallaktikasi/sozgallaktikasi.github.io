@@ -59,11 +59,18 @@ async function shareLink(url,title,text){try{if(navigator.share){await navigator
 const SITE=location.origin+location.pathname.replace(/index\.html$/,'');
 
 /* ---------- Bepul AI (pollinations.ai) ---------- */
-async function ai(messages,{json=false,ms=30000,temp=.8}={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,
-      body:JSON.stringify({model:'openai',messages,temperature:temp,...(json?{response_format:{type:'json_object'}}:{})})});
-    if(!r.ok)return null;const d=await r.json();return d.choices?.[0]?.message?.content||null}catch(e){return null}finally{clearTimeout(t)}}
-async function aiJSON(messages,o={}){for(let k=0;k<2;k++){const t=await ai(messages,{...o,json:true});if(t){try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){}}if(!navigator.onLine)break;await sleep(1200)}return null}
+/* Bepul AI: har bir IP uchun ~45 soniyada 1 javob. Navbatni kutamiz va qolgan vaqtni ko'rsatamiz (aiWaitCb) */
+let AI_NEXT=+localStorage.getItem('sg_aiNext')||0,aiWaitCb=null,aiQ=Promise.resolve();
+const aiGap=46000,aiSetNext=t=>{AI_NEXT=t;localStorage.setItem('sg_aiNext',String(t))};
+async function aiWait(maxMs){while(Date.now()<AI_NEXT){const left=AI_NEXT-Date.now();if(left>maxMs)return false;aiWaitCb&&aiWaitCb(Math.ceil(left/1000));await sleep(Math.min(1000,left))}aiWaitCb&&aiWaitCb(0);return true}
+function ai(messages,o={}){const run=aiQ.then(()=>ai1(messages,o));aiQ=run.catch(()=>{});return run}
+async function ai1(messages,{json=false,ms=30000,temp=.8,wait=60000}={}){
+  for(let k=0;k<2;k++){if(!await aiWait(wait))return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},signal:c.signal,
+        body:JSON.stringify({model:'openai',messages,temperature:temp,...(json?{response_format:{type:'json_object'}}:{})})});
+      if(r.status===402||r.status===429){const tx=await r.text().catch(()=>'');const m=tx.match(/(\d+)\s*seconds/);aiSetNext(Date.now()+(m?+m[1]*1000+1500:aiGap));continue}
+      if(!r.ok)return null;aiSetNext(Date.now()+aiGap);const d=await r.json();return d.choices?.[0]?.message?.content||null}catch(e){return null}finally{clearTimeout(t)}}return null}
+async function aiJSON(messages,o={}){for(let k=0;k<2;k++){const t=await ai(messages,{...o,json:true});if(t){try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){}}else return null;if(!navigator.onLine)break}return null}
 const lvlNow=()=>{const L=S.words.filter(w=>stageOf(w)>=2).map(w=>LEVELS.indexOf(w.level)).filter(i=>i>=0);const i=L.length?Math.round(L.reduce((a,b)=>a+b,0)/L.length):1;return LEVELS[Math.max(1,Math.min(3,i))]};
 
 /* ---------- Grammatika (LanguageTool, bepul) ---------- */
@@ -170,7 +177,8 @@ function addMsg(who,text,uz){const L=$('#chatL');if(!L)return;const d=document.c
 function showHints(h){const H=$('#chatH');if(!H)return;H.innerHTML=(h||[]).filter(Boolean).slice(0,3).map(x=>`<button>💡 ${esc(x)}</button>`).join('');$$('#chatH button').forEach(b=>b.onclick=()=>{$('#chatT').value=b.textContent.replace(/^💡 /,'');$('#chatT').focus()})}
 async function chatSend(text){text=String(text||'').trim();if(!text||!chat||chat.busy)return;chat.busy=true;$('#chatT').value='';addMsg('me',text);chat.said++;chat.hist.push({role:'user',content:text});showHints([]);
   const L=$('#chatL'),ty=document.createElement('div');ty.className='msg ai typing';ty.innerHTML='<i></i><i></i><i></i>';L.appendChild(ty);ty.scrollIntoView({block:'end'});
-  let r=navigator.onLine?await aiJSON([{role:'system',content:chat.sys},...chat.hist.slice(-14)],{ms:45000}):null;ty.remove();if(!chat)return;chat.off=false;
+  aiWaitCb=sec=>{ty.innerHTML=sec?`<span class="small">⏳ AI o'ylamoqda... ${sec} s</span>`:'<i></i><i></i><i></i>'};
+  let r=navigator.onLine?await aiJSON([{role:'system',content:chat.sys},...chat.hist.slice(-14)],{ms:45000,wait:60000}):null;aiWaitCb=null;ty.remove();if(!chat)return;chat.off=false;
   if(!r||!r.reply){chat.off=true;const g=await grammar(text);const off=chat.sc.off.length?chat.sc.off:SCENES[6].off;
     r={reply:off[Math.min(chat.turn,off.length-1)],reply_uz:'',fix:g&&g.length?applyFixes(text,g):'',fix_uz:g&&g.length?g.map(m=>m.msg).join('; '):'',hints:chat.sc.hint}}
   if(r.fix&&norm(r.fix)!==norm(text)){chat.fixes.push({from:text,to:r.fix,uz:r.fix_uz||''});const f=document.createElement('div');f.className='fixbox';
