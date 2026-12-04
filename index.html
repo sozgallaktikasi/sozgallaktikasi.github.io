@@ -508,7 +508,7 @@ const engineName=(c=VCH())=>{const e=engineOf(c);return e.kind==='device'?`${e.v
 let curAudio=null,spkTok=0;const stopAudio=()=>{try{curAudio&&curAudio.pause()}catch(e){}curAudio=null};
 function utter(text,v,lang,rate,pitch){return new Promise(res=>{if(!('speechSynthesis'in window))return res();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=lang;u.rate=rate;u.pitch=pitch;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);setTimeout(res,Math.max(4000,text.length*160/rate))})}
 function gtts(text,c,rate){return new Promise(res=>{const a=new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${c.lang}&q=${encodeURIComponent(text.slice(0,195))}`);curAudio=a;
-  const m=c.g==='m';try{a.preservesPitch=!m;a.mozPreservesPitch=!m;a.webkitPreservesPitch=!m}catch(e){}a.playbackRate=Math.max(.5,(m?.85:1)*(rate>=1?1:rate+.1));a.onended=()=>res('ok');a.onerror=()=>res('err');a.play().catch(()=>res('err'))})}
+  const m=c.g==='m';try{a.preservesPitch=!m;a.mozPreservesPitch=!m;a.webkitPreservesPitch=!m}catch(e){}a.playbackRate=Math.max(.5,(m?.85:1)*(rate>=1?Math.min(rate,1.5):rate+.1));a.onended=()=>res('ok');a.onerror=()=>res('err');a.play().catch(()=>res('err'))})}
 /* speak(matn,{rate,ch}) — tanlangan personaj (yoki ch) ovozida gapiradi; tugagach Promise qaytadi */
 async function speak(text,o={}){const tok=++spkTok;stopAudio();try{speechSynthesis.cancel()}catch(e){}const c=VCH(o.ch),rate=o.rate||S.settings.rate||1,e=engineOf(c);
   if(e.kind==='device')return utter(text,e.v,c.lang,rate,1);
@@ -1344,5 +1344,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains(
 </script>
 <script src="pro.js?v=12"></script>
 <script src="sync.js?v=2"></script>
+<script src="shadow.js?v=1"></script>
 </body>
 </html>
