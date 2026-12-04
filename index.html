@@ -1342,7 +1342,7 @@ async function installApp(){if(instEv){instEv.prompt();await instEv.userChoice;i
 function installHTML(){if(isStandalone()||S.hideInstall||!(instEv||isIOS))return'';return `<section class="glass sec row" style="justify-content:space-between;background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(34,211,238,.18))"><div><h3 style="margin:0">📲 Telefonga o'rnating</h3><div class="mut small">Bosh ekrandan bir bosishda oching — xuddi oddiy ilova kabi.</div></div><div class="row"><button class="btn gr" onclick="installApp()">O'rnatish</button><button class="btn ghost sm" onclick="S.hideInstall=1;save();go('home')">✕</button></div></section>`}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))G.close()});
 </script>
-<script src="pro.js?v=10"></script>
+<script src="pro.js?v=11"></script>
 <script src="sync.js?v=2"></script>
 </body>
 </html>

@@ -170,7 +170,7 @@ function addMsg(who,text,uz){const L=$('#chatL');if(!L)return;const d=document.c
 function showHints(h){const H=$('#chatH');if(!H)return;H.innerHTML=(h||[]).filter(Boolean).slice(0,3).map(x=>`<button>💡 ${esc(x)}</button>`).join('');$$('#chatH button').forEach(b=>b.onclick=()=>{$('#chatT').value=b.textContent.replace(/^💡 /,'');$('#chatT').focus()})}
 async function chatSend(text){text=String(text||'').trim();if(!text||!chat||chat.busy)return;chat.busy=true;$('#chatT').value='';addMsg('me',text);chat.said++;chat.hist.push({role:'user',content:text});showHints([]);
   const L=$('#chatL'),ty=document.createElement('div');ty.className='msg ai typing';ty.innerHTML='<i></i><i></i><i></i>';L.appendChild(ty);ty.scrollIntoView({block:'end'});
-  let r=chat.off?null:await aiJSON([{role:'system',content:chat.sys},...chat.hist.slice(-12)]);ty.remove();
+  let r=navigator.onLine?await aiJSON([{role:'system',content:chat.sys},...chat.hist.slice(-14)],{ms:45000}):null;ty.remove();if(!chat)return;chat.off=false;
   if(!r||!r.reply){chat.off=true;const g=await grammar(text);const off=chat.sc.off.length?chat.sc.off:SCENES[6].off;
     r={reply:off[Math.min(chat.turn,off.length-1)],reply_uz:'',fix:g&&g.length?applyFixes(text,g):'',fix_uz:g&&g.length?g.map(m=>m.msg).join('; '):'',hints:chat.sc.hint}}
   if(r.fix&&norm(r.fix)!==norm(text)){chat.fixes.push({from:text,to:r.fix,uz:r.fix_uz||''});const f=document.createElement('div');f.className='fixbox';
@@ -192,7 +192,7 @@ function chatEnd(){if(!chat)return G.close();const c=chat;chat=null;stopListen()
   $('#gBody').innerHTML=`<div class="endbox"><div class="trophy">${c.said>=5?'🏆':c.said>=2?'🥈':'💬'}</div><h2 class="fred">Suhbat yakunlandi!</h2>
    <div class="kpis"><div class="kpi"><b>${c.said}</b><span>Gapingiz</span></div><div class="kpi"><b>${good}</b><span>Xatosiz</span></div><div class="kpi"><b>+${c.said*2}</b><span>XP</span></div></div>
    ${c.fixes.length?`<div class="glass" style="padding:14px;text-align:left;margin-top:12px"><b>✏️ Xatolar ustida ishlash:</b>${c.fixes.map(f=>`<div style="margin-top:8px"><s class="mut">${esc(f.from)}</s><br>✅ <b>${esc(f.to)}</b>${f.uz?`<div class="mut small">${esc(f.uz)}</div>`:''}</div>`).join('')}</div>`:'<p>🌟 Birorta ham xato qilmadingiz!</p>'}
-   ${c.said>=3&&!c.off?`<div class="glass evalbox" id="chatEval"><b>📊 AI baholamoqda...</b></div>`:''}
+   ${c.said>=3&&navigator.onLine?`<div class="glass evalbox" id="chatEval"><b>📊 AI baholamoqda...</b></div>`:''}
    ${c.better.length?`<div class="glass" style="padding:14px;text-align:left;margin-top:12px"><b>💎 Shunday aytsangiz yanada chiroyli:</b>${c.better.map(f=>`<div style="margin-top:8px"><span class="mut">${esc(f.from)}</span><br>➡️ <b>${esc(f.to)}</b>${f.uz?`<div class="mut small">${esc(f.uz)}</div>`:''}</div>`).join('')}</div>`:''}
    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" onclick="chatStart('${c.sc.id}')">🔁 Qayta</button><button class="btn ghost" onclick="chatMenu()">🎭 Boshqa vaziyat</button><button class="btn ghost" onclick="G.close()">🏠 Chiqish</button></div></div>`}
 
