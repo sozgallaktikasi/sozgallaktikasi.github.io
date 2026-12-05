@@ -981,34 +981,72 @@ AFTER.add=()=>{ocrUI();const e=$('#mEn');if(e){e.focus();e.onkeydown=k=>{if(k.ke
 $('#imgIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';ocrFiles(fs)};
 $('#galIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';ocrFiles(fs)};
 document.addEventListener('dragover',e=>{if(cur==='add')e.preventDefault()});document.addEventListener('drop',e=>{if(cur!=='add')return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs.length)ocrFiles(fs)});
-/* Rasm o'qish fonda ishlaydi: boshqa bo'limga o'tilsa ham to'xtamaydi, qaytilganda holati/natijasi ko'rsatiladi */
-let ocrJob=null,ocrLock=null;
-const ocrStageHTML=j=>`<div class="ocr-stage"><img id="ocrImg" src="${j.img||''}"><div style="flex:1"><b id="ocrSt">${esc(j.msg)}</b><div class="prog" style="margin-top:8px"><i id="ocrP" style="width:${j.pct}%"></i></div><div class="mut small" style="margin-top:6px">${j.n>1?`<b>${j.n} ta rasm</b> navbat bilan o'qiladi. `:''}Jadval chiziqlari topiladi, kataklar to'g'rilanib o'qiladi, so'ng AI imlo va tarjimalarni tekshiradi. <b>Boshqa bo'limlarga bemalol o'tishingiz mumkin</b> — o'qish davom etadi.</div></div></div>`;
-function ocrChip(){let c=$('#ocrChip');const j=ocrJob,show=j&&(j.running||(j.ready&&!j.seen))&&!(cur==='add'&&addTab==='photo');
-  if(!show){c&&c.remove();return}if(!c){c=document.createElement('button');c.id='ocrChip';c.style.cssText='position:fixed;right:12px;bottom:88px;z-index:40;padding:10px 14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#7c5cff,#06b6d4);color:#fff;font-weight:800;box-shadow:var(--sh);cursor:pointer';
-    c.onclick=()=>{addTab='photo';go('add')};document.body.appendChild(c)}
-  c.textContent=j.running?`📸 O'qilmoqda… ${j.pct}%`:`✅ ${cands.length} ta so'z tayyor — ko'rish`}
-function ocrUI(){const j=ocrJob;if(!j)return;ocrChip();if(cur!=='add'||addTab!=='photo')return;const box=$('#ocrBox');if(!box)return;
+/* =========================================================
+   RASM O'QISH — FONDA, TO'XTATISH TUGMASIGACHA DAVOM ETADI
+   - boshqa bo'lim yoki o'yinga o'tilsa ham to'xtamaydi
+   - ilovadan chiqilsa: jim audio + media bildirishnoma telefonni sahifani "muzlatish"dan saqlaydi
+   - telefon baribir sahifani yopib yuborsa: navbat qurilmada (IndexedDB) saqlanadi va ilova qayta ochilganda
+     qolgan joyidan avtomatik davom etadi. Faqat ⏹ To'xtatish tugmasi bilan to'xtaydi.
+   ========================================================= */
+let ocrJob=null,ocrLock=null,ocrAudio=null;
+const ocrDB=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('sg-ocr',1);o.onupgradeneeded=()=>o.result.createObjectStore('q');o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const db=o.result,tx=db.transaction('q',mode),st=tx.objectStore('q');const r=fn(st);tx.oncomplete=()=>{db.close();res(r&&r.result)};tx.onerror=()=>{db.close();rej(tx.error)}}});
+const ocrSave=v=>ocrDB('readwrite',st=>st.put(v,'job')).catch(()=>{});
+const ocrLoad=()=>ocrDB('readonly',st=>st.get('job')).catch(()=>null);
+const ocrClear=()=>ocrDB('readwrite',st=>st.delete('job')).catch(()=>{});
+/* Jim (eshitilmaydigan) audio: telefon fondagi sahifani to'xtatib qo'ymasligi uchun + bildirishnomada holat */
+function ocrKeepAlive(on){try{
+  if(!on){if(ocrAudio){ocrAudio.pause();ocrAudio=null}if(navigator.mediaSession)navigator.mediaSession.metadata=null;return}
+  if(!ocrAudio){const sr=8000,n=sr*4,b=new ArrayBuffer(44+n*2),v=new DataView(b),W=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+    W(0,'RIFF');v.setUint32(4,36+n*2,true);W(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)v.setInt16(44+i*2,(i%2?1:-1)*2,true);
+    ocrAudio=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));ocrAudio.loop=true;ocrAudio.volume=.01;ocrAudio.play().catch(()=>{});
+    if(navigator.mediaSession){['play','pause'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,()=>ocrAudio&&ocrAudio.play().catch(()=>{}))}catch(e){}});
+      try{navigator.mediaSession.setActionHandler('stop',()=>ocrStop())}catch(e){}}}
+  if(navigator.mediaSession&&window.MediaMetadata&&ocrJob)navigator.mediaSession.metadata=new MediaMetadata({title:`📸 So'zlar o'qilmoqda — ${ocrJob.pct}%`,artist:"So'z Galaktikasi · to'xtatish uchun ilovani oching",artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]})}catch(e){}}
+const ocrStageHTML=j=>`<div class="ocr-stage"><img id="ocrImg" src="${j.img||''}"><div style="flex:1"><b id="ocrSt">${esc(j.msg)}</b><div class="prog" style="margin-top:8px"><i id="ocrP" style="width:${j.pct}%"></i></div><div class="mut small" style="margin-top:6px">${j.n>1?`<b>${j.n} ta rasm</b> navbat bilan o'qiladi. `:''}Jadval chiziqlari topiladi, kataklar to'g'rilanib o'qiladi, so'ng AI imlo va tarjimalarni tekshiradi.<br>✅ <b>Boshqa bo'limlarga o'tishingiz, hatto ilovadan chiqishingiz mumkin</b> — o'qish davom etadi (telefon sahifani yopib yuborsa, ilovani ochganingizda qolgan joyidan davom etadi).</div>
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" style="color:#fb7185" onclick="ocrStop()">⏹ To'xtatish</button></div></div></div>`;
+function ocrChip(){let c=$('#ocrChip');const j=ocrJob,show=j&&(j.running||(j.ready&&!j.seen))&&!(cur==='add'&&addTab==='photo'&&!$('#ov')?.classList.contains('on'));
+  if(!show){c&&c.remove();return}if(!c){c=document.createElement('div');c.id='ocrChip';c.style.cssText='position:fixed;right:12px;bottom:88px;z-index:1200;display:flex;align-items:center;gap:2px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#7c5cff,#06b6d4);color:#fff;font-weight:800;box-shadow:var(--sh)';
+    c.innerHTML='<button id="ocrChipT" style="background:none;border:0;color:#fff;font-weight:800;padding:10px 6px 10px 14px;cursor:pointer"></button><button id="ocrChipX" title="To\'xtatish" style="background:none;border:0;color:#fff;font-size:16px;padding:10px 12px 10px 4px;cursor:pointer">⏹</button>';
+    c.querySelector('#ocrChipT').onclick=()=>{if(G&&$('#ov')?.classList.contains('on'))G.close();addTab='photo';go('add')};c.querySelector('#ocrChipX').onclick=()=>ocrStop();document.body.appendChild(c)}
+  c.querySelector('#ocrChipT').textContent=j.running?`📸 O'qilmoqda… ${j.pct}%`:`✅ ${cands.length} ta so'z tayyor — ko'rish`;c.querySelector('#ocrChipX').style.display=j.running?'':'none'}
+function ocrUI(){const j=ocrJob;if(!j)return;ocrChip();if(j.running)ocrKeepAlive(true);if(cur!=='add'||addTab!=='photo')return;const box=$('#ocrBox');if(!box)return;
   if(j.running){if(!$('#ocrSt'))box.innerHTML=ocrStageHTML(j);else{$('#ocrSt').textContent=j.msg;$('#ocrP').style.width=j.pct+'%';if(j.img&&$('#ocrImg').getAttribute('src')!==j.img)$('#ocrImg').src=j.img}return}
   if(j.ready&&!j.seen){j.seen=1;afterCands(box,j.note);return}
   if(j.ready&&!j.added&&!box.querySelector('.cand'))renderCands(box,j.note);
   if(j.empty&&!box.innerHTML)box.innerHTML=`<div class="mut">${esc(j.msg)}</div>`}
-async function ocrFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|bmp)$/i.test(f.name));if(!files.length)return;
-  if(ocrJob&&ocrJob.running)return toast("⏳ Oldingi rasmlar hali o'qilmoqda — tugashini kuting");
-  if(cur!=='add'||addTab!=='photo'){addTab='photo';go('add')}
-  const n=files.length,j=ocrJob={running:true,n,pct:0,msg:'🛰️ Boshlanmoqda...',img:''};ocrUI();$('#ocrBox')?.scrollIntoView({behavior:'smooth',block:'center'});
+async function ocrStop(){const j=ocrJob;if(!j||!j.running)return;if(!confirm("Rasm o'qishni to'xtataymi?"))return;j.stop=true;j.msg="⏹ To'xtatilmoqda...";ocrUI();j.stopRej&&j.stopRej(new Error('stop'));
+  /* ishlayotgan OCR'ni darhol uzamiz */
+  try{ocrWorker&&ocrWorker.terminate()}catch(e){}try{ocrWorker2&&ocrWorker2.terminate()}catch(e){}ocrWorker=ocrWorker2=null;ocrLangs=ocrLangs2=null}
+async function ocrFiles(files,resume){
+  if(!resume){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|bmp)$/i.test(f.name));if(!files.length)return}
+  if(ocrJob&&ocrJob.running)return toast("⏳ Oldingi rasmlar hali o'qilmoqda — tugashini kuting yoki ⏹ To'xtating");
+  if(!resume&&(cur!=='add'||addTab!=='photo')){addTab='photo';go('add')}
+  const R=resume||{files,k:0,all:[],title:'',modes:[],ai:false,t0:Date.now()};files=R.files;const n=files.length;
+  const j=ocrJob={running:true,n,pct:Math.round(R.k/n*100),msg:resume?"🔄 To'xtab qolgan joyidan davom etmoqda...":'🛰️ Boshlanmoqda...',img:''};
+  j.stopP=new Promise((_,rej)=>j.stopRej=rej);j.stopP.catch(()=>{});
+  await ocrSave({...R,state:'run'});ocrUI();if(!resume)$('#ocrBox')?.scrollIntoView({behavior:'smooth',block:'center'});
   try{ocrLock=await navigator.wakeLock?.request('screen')}catch(e){}
-  const t0=Date.now();let all=[],title='',modes=new Set(),aiUsed=false;
-  for(let k=0;k<n;k++){const f=files[k];if(j.img)URL.revokeObjectURL(j.img);j.img=URL.createObjectURL(f);const pre=n>1?`[${k+1}/${n}] `:'';j.msg=pre+'🛰️ Boshlanmoqda...';ocrUI();
-    try{const r=await ocrFile(f,(msg,p)=>{j.msg=pre+msg;if(p!=null)j.pct=Math.round((k+p)/n*100);ocrUI()});
+  const all=R.all,modes=new Set(R.modes);let title=R.title,aiUsed=R.ai;
+  for(let k=R.k;k<n&&!j.stop;k++){const f=files[k];if(j.img)URL.revokeObjectURL(j.img);j.img=URL.createObjectURL(f);const pre=n>1?`[${k+1}/${n}] `:'';j.msg=pre+'🛰️ Boshlanmoqda...';ocrUI();
+    try{const r=await Promise.race([ocrFile(f,(msg,p)=>{if(j.stop)throw new Error('stop');j.msg=pre+msg;if(p!=null)j.pct=Math.round((k+p)/n*100);ocrUI()}),j.stopP]);if(j.stop)break;
       modes.add(r.mode);if(r.ai)aiUsed=true;if(!title&&r.title)title=r.title;r.cands.forEach(c=>{const o=all.find(x=>x.en===c.en&&(x.pos||"")===(c.pos||""));if(!o)all.push(c);else if(!o.uz&&c.uz)Object.assign(o,c)})}
-    catch(err){console.error(err);toast(`❌ ${k+1}-rasm o'qilmadi: ${err}`)}}
-  try{ocrLock&&ocrLock.release()}catch(e){}ocrLock=null;j.running=false;j.pct=100;
+    catch(err){if(j.stop)break;console.error(err);toast(`❌ ${k+1}-rasm o'qilmadi: ${err}`)}
+    await ocrSave({files,k:k+1,all,title,modes:[...modes],ai:aiUsed,t0:R.t0,state:'run'})}
+  try{ocrLock&&ocrLock.release()}catch(e){}ocrLock=null;j.running=false;j.pct=100;ocrKeepAlive(false);
   cands=all;ocrTitle=title;
-  if(!cands.length){j.empty=1;j.msg="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";const st=$('#ocrSt');if(st&&cur==='add')st.textContent=j.msg;else toast(j.msg,4000);ocrChip();return}
-  j.note=`📸 ${n>1?n+' ta rasm, ':''}${Math.round((Date.now()-t0)/1000)} soniyada o'qildi · usul: ${[...modes].map(m=>({grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[m])).join(', ')}${aiUsed?' · 🤖 AI tekshirdi':''}`;j.ready=true;
+  if(!cands.length){await ocrClear();j.empty=1;j.msg=j.stop?"⏹ To'xtatildi.":"😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";const st=$('#ocrSt');if(st&&cur==='add')st.textContent=j.msg;if(j.stop||!st||cur!=='add')toast(j.msg,4000);if(j.stop&&cur==='add'&&$('#ocrBox'))$('#ocrBox').innerHTML='';ocrChip();return}
+  j.note=`📸 ${j.stop?"⏹ To'xtatildi — o'qilganigacha natija · ":''}${n>1?n+' ta rasm, ':''}${Math.round((Date.now()-R.t0)/1000)} soniyada o'qildi · usul: ${[...modes].map(m=>({grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[m])).join(', ')}${aiUsed?' · 🤖 AI tekshirdi':''}`;j.ready=true;
+  await ocrSave({state:'ready',all,title,note:j.note});
   if(!(cur==='add'&&addTab==='photo')){sfx.ok();toast(`📸 ${cands.length} ta so'z o'qildi! Ko'rish uchun pastdagi tugmani bosing`,4000);notify('📸',`${cands.length} ta so'z o'qildi`,"Qo'shish → Rasmdan bo'limida tekshirib, qo'shing.")}
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted')try{new Notification("📸 So'zlar o'qib bo'lindi",{body:`${cands.length} ta so'z tayyor — tekshirib qo'shing`,icon:'icon-192.png'})}catch(e){}
   ocrUI()}
+/* Ilova ochilganda: to'xtab qolgan o'qishni davom ettirish yoki tayyor natijani qaytarish */
+setTimeout(async()=>{const d=await ocrLoad();if(!d||(ocrJob&&ocrJob.running))return;
+  if(d.state==='run'&&d.files&&d.k<d.files.length){toast("📸 To'xtab qolgan rasm o'qish davom ettirilmoqda...",3500);ocrFiles(null,d)}
+  else if(d.state==='ready'&&d.all&&d.all.length){cands=d.all;ocrTitle=d.title||'';ocrJob={ready:true,note:d.note,n:0,pct:100,msg:''};ocrChip()}
+  else ocrClear()},1200);
 async function afterCands(box,note){useRu=false;const nRu=cands.filter(c=>c.ru).length;
   if(nRu){const ex=cands.find(c=>c.ru);useRu=(await ask('🇷🇺',"Ruscha tarjimalar ham bor!",`Ro'yxatda <b>${nRu} ta</b> so'zning ruscha tarjimasi topildi (masalan: <b>${esc(ex.en)}</b> — ${esc(ex.ru)}).<br>Ularni ham kartochkalarga qo'shaymi?`,[["✅ Ha, qo'sh",'gr'],["❌ Yo'q, faqat o'zbekcha",'ghost']]))===0}
   renderCands(box,note)}
@@ -1023,7 +1061,7 @@ async function addCands(){const rows=$$('.cand').filter(r=>r.querySelector('inpu
     const had=!!uz.value.trim();const a=await analyze(en.value,uz.value.trim());a.pos=c.pos||'';a.ru=ru?ru.value.trim():'';a.unit=($('#cUnit')?.value||'').trim();if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);added.push(...ws);if(!had||!c.ai)chk.push(...ws);
     info.innerHTML=ws.length?`${lvlTag(a.level)} ${a.fixed?`<span class="fix">✏️ ${esc(a.orig)}→${esc(a.en)}</span>`:'✅'}${ws.length>1?` <b>${ws.length} ma'no</b>`:''}`:'⚠️ bor';n+=ws.length;if(!uz.value&&a.uz)uz.value=a.uz;done++;$('#cP').style.width=done/rows.length*100+'%'});
   for(let i=0;i<work.length;i+=3)await Promise.all(work.slice(i,i+3).map(f=>f()));
-  save();sfx.win();if(n)confetti(80);if(ocrJob&&cands.length)ocrJob.added=1;toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false;
+  save();sfx.win();if(n)confetti(80);if(ocrJob&&cands.length){ocrJob.added=1;ocrClear()}toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false;
   if(chk.length&&typeof aiFixWords==='function')aiFixWords(chk);if(added.length&&typeof offerLearnNew==='function')offerLearnNew(added)}
 async function manualAdd(){const en=$('#mEn').value.trim();if(!en)return;$('#mBtn').disabled=true;$('#mRes').innerHTML='<div class="mut">🔍 Tahlil qilinmoqda...</div>';
   const had=!!$('#mUz').value.trim();const a=await analyze(en,$('#mUz').value.trim());a.ru=($('#mRu').value||'').trim();const ws=addWord(a),w=ws[0];$('#mBtn').disabled=false;if(w&&typeof aiFixWords==='function')aiFixWords(ws,had);
@@ -1126,7 +1164,7 @@ async function askPush(){if(!('Notification'in window))return toast('Brauzer qo\
    O'YIN DVIGATELI
    ========================================================= */
 const G={cleanup:null,
-  open(t){this.cleanup&&this.cleanup();this.cleanup=null;$('#gTitle').textContent=t;$('#gHud').innerHTML='';$('#gBody').innerHTML='';$('#ov').classList.add('on');document.body.style.overflow='hidden'},
+  open(t){setTimeout(()=>typeof ocrChip==='function'&&ocrChip(),0);this.cleanup&&this.cleanup();this.cleanup=null;$('#gTitle').textContent=t;$('#gHud').innerHTML='';$('#gBody').innerHTML='';$('#ov').classList.add('on');document.body.style.overflow='hidden'},
   close(){this.cleanup&&this.cleanup();this.cleanup=null;stopListen();speechSynthesis.cancel();stopAudio();$('#ov').classList.remove('on');document.body.style.overflow='';go(cur)},
   hud(h){$('#gHud').innerHTML=h},
   finish(id,{score,ok,total,extra=''}){this.cleanup&&this.cleanup();this.cleanup=null;stopListen();const d=day();d.games=(d.gp=d.gp||{},d.gp[id]=1,Object.keys(d.gp).length);
