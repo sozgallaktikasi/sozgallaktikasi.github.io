@@ -927,6 +927,7 @@ VIEWS.home=()=>{const p=S.profile,L=lvlInfo(p.xp),d=day(),due=dueWords().length,
   <section class="glass sec row" style="justify-content:space-between;background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(124,92,255,.2))">
    <div><h3 style="margin:0">🧠 Bugungi aqlli mashq</h3><div class="mut">${due?`<b style="color:#fff;font-size:20px">${due}</b> ta so'z unutilish arafasida — hozir takrorlang!<div class="small">🇬🇧→🇺🇿 ma'nosini bilish: <b>${dd.en}</b> · 🇺🇿→🇬🇧 o'zi eslab aytish: <b>${dd.uz}</b>${fq?` · 😅 suhbatda esdan chiqqan: <b>${fq}</b>`:''}</div>`:"Barcha so'zlar takrorlangan. Ajoyib! 🎉 Yangi so'zlar yoki erkin mashq qilishingiz mumkin."}</div></div>
    <button class="btn cy" onclick="GAMES.smart?GAMES.smart.run():GAMES.flash.run()">▶ Boshlash</button></section>
+  ${typeof masterHTML==='function'?masterHTML():''}
   ${installHTML()}
   ${S.words.length<4?`<section class="glass sec" style="text-align:center;background:linear-gradient(135deg,rgba(236,72,153,.25),rgba(124,92,255,.25))"><div style="font-size:54px">🛸</div><h3 style="justify-content:center">${S.words.length?`Yana ${4-S.words.length} ta so'z qo'shing`:"Galaktikangiz hali bo'sh"}</h3>
    <p class="mut">O'yinlar boshlanishi uchun kamida 4 ta so'z kerak. Daftaringizni rasmga oling — so'zlar o'zi qo'shiladi!</p>
@@ -959,7 +960,7 @@ const GAMES={
 };
 const gCard=id=>{const g=GAMES[id];return `<button class="gcard" style="--gc:${g.c}" onclick="sfx.tap();GAMES.${id}.run()">${g.voice?'<span class="tag">🎤 OVOZLI</span>':''}<span class="ge">${g.e}</span><b>${g.n}</b><small>${g.d}</small><span class="best">${S.best[id]?'🏆 Rekord: '+S.best[id]:'▶ O\'ynash'}</span></button>`};
 VIEWS.games=()=>`<section class="glass sec"><h3>🎮 O'yinlar galaktikasi</h3><p class="mut small" style="margin-top:-6px">Har bir o'yin so'zlaringizni intervalli takrorlash tizimiga bog'laydi: xato qilgan so'zlaringiz tezroq qaytib keladi. 🎤 belgili o'yinlar talaffuzingizni oshiradi (Chrome/Edge, mikrofon kerak).</p>
- <div class="grid g3">${Object.keys(GAMES).map(gCard).join('')}</div></section>`;
+ <div class="grid g3">${Object.keys(GAMES).filter(k=>!GAMES[k].hide).map(gCard).join('')}</div></section>`;
 
 /* ---------- So'z qo'shish ---------- */
 /* Savol oynasi: ask(belgi, sarlavha, matn, [[tugma, klass], ...]) -> tanlangan tugma raqami */
@@ -1452,6 +1453,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains(
 <script src="pro.js?v=13"></script>
 <script src="sync.js?v=2"></script>
 <script src="shadow.js?v=1"></script>
-<script src="learn.js?v=2"></script>
+<script src="learn.js?v=3"></script>
+<script src="master.js?v=1"></script>
 </body>
 </html>

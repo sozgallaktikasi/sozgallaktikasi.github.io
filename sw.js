@@ -1,6 +1,6 @@
 /* So'z Galaktikasi — service worker: ilovani telefonga o'rnatish va internetsiz ochish uchun */
-const V = 'sg-v20';
-const SHELL = ['./', './index.html', './manifest.json', './logo.svg', './pro.js?v=13', './sync.js?v=2', './shadow.js?v=1','./learn.js?v=2', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'sg-v21';
+const SHELL = ['./', './index.html', './manifest.json', './logo.svg', './pro.js?v=13', './sync.js?v=2', './shadow.js?v=1','./learn.js?v=3','./master.js?v=1', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // Bir marta yuklab, keyin keshdan olinadigan tashqi fayllar (shriftlar, kutubxonalar, OCR modeli, so'z audiolari)
 const CACHE_FIRST = /fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net|unpkg\.com|tessdata|api\.dictionaryapi\.dev\/media/;
 

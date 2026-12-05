@@ -34,11 +34,12 @@ function uzScore(v,w){v=uzN(v);if(!v)return 0;const P=uzParts(w);if(P.includes(v
 const enAlts=w=>{const e=norm(w.en);const out=new Set([e]);e.split(/\s*\/\s*/).forEach(x=>out.add(x));[...out].forEach(x=>out.add(x.replace(/^(to|a|an|the) /,'')));return[...out].filter(Boolean)};
 function enScore(v,w){v=norm(v).replace(/^(to|a|an|the) /,'');if(!v)return 0;let b=0;for(const a of enAlts(w)){if(a===v)return 1;b=Math.max(b,sim(v,a))}return b}
 /* Matnda so'z ishlatilganmi (qo'shimchalar bilan: -s, -ed, -ing...) */
-function usesWord(text,en){const t=' '+norm(text)+' ';let e=norm(en).split(/\s*\/\s*/)[0].replace(/^to /,'').replace(/\b(sb|sth|somebody|something|someone)\b/g,'').replace(/\s+/g,' ').trim();if(!e)return false;
-  if(e.includes(' ')){const ws=e.split(' ');const re=new RegExp('\\b'+ws.map(x=>x.replace(/[^a-z']/g,'')+"[a-z']{0,3}").join("\\s+(?:[a-z']+\\s+){0,2}?")+'\\b');return re.test(t)}
+function usesWord(text,en){const r=wordRe(en);return!!r&&r.test(' '+norm(text)+' ')}
+function wordRe(en){let e=norm(en).split(/\s*\/\s*/)[0].replace(/^to /,'').replace(/\b(sb|sth|somebody|something|someone)\b/g,'').replace(/\s+/g,' ').trim();if(!e)return null;
+  if(e.includes(' ')){const ws=e.split(' ');return new RegExp('\\b'+ws.map(x=>x.replace(/[^a-z']/g,'')+"[a-z']{0,3}").join("\\s+(?:[a-z']+\\s+){0,2}?")+'\\b','i')}
   const f=[e,e+'s',e+'es',e+'ed',e+'ing',e+'ly',e+'er',e+'est',e+e.slice(-1)+'ed',e+e.slice(-1)+'ing'];
   if(/e$/.test(e))f.push(e+'d',e.slice(0,-1)+'ing',e+'r',e+'st');if(/y$/.test(e))f.push(e.slice(0,-1)+'ies',e.slice(0,-1)+'ied',e.slice(0,-1)+'ily');
-  return new RegExp(`\\b(${f.map(x=>x.replace(/[^a-z' -]/g,'')).join('|')})\\b`).test(t)}
+  return new RegExp(`\\b(${f.map(x=>x.replace(/[^a-z' -]/g,'')).join('|')})\\b`,'i')}
 const lvI=l=>LEVELS.indexOf(String(l||'').toUpperCase().slice(0,2));
 
 /* ---------- Navbat tuzish ---------- */
@@ -57,6 +58,7 @@ function smartQueue(n=15){const P=pool0().filter(w=>w.uz);if(P.length<4){toast("
   /* yangi so'zlar: tanishtirish -> ma'nosini tanlash -> keyinroq o'zbekchadan eslash */
   const today=day();const newLeft=Math.max(0,(S.settings.newPerDay||10)-(today.learnN||0));
   const nw=shuffle(P.filter(w=>!w.st.seen)).slice(0,Math.min(5,newLeft,Math.max(0,n-q.length)));
+  if(typeof mStart==='function')nw.length=0;
   nw.forEach(w=>{q.push({w,mode:'intro'});q.push({w,dir:'en',mode:'mc'})});
   q=spread(q);nw.forEach(w=>q.push({w,dir:'uz',mode:'mc',late:1}));
   let free=false;if(q.length<5){free=true;const seen=P.filter(w=>w.st.seen&&!q.some(x=>x.w===w));
@@ -78,28 +80,29 @@ function mnHTML(w){if(w.mn)return`<div class="mn">🧠 <b>Eslab qolish usuli:</b
 
 /* ---------- Mashq dvigateli ---------- */
 let lsTimer=null;
-function lRun(q,{id='smart',title='🧠 Aqlli mashq',done}={}){if(!q||!q.length)return;
-  G.open(title);let ok=0,tot=0,score=0,step=0;const miss=new Map(),total=q.filter(x=>x.mode!=='intro').length;
+const LMODES={},isQ=x=>!['intro','scene','note'].includes(x.mode);
+function lRun(q,{id='smart',title='🧠 Aqlli mashq',done,more,onRes,hudX}={}){if(!q||!q.length)return;
+  G.open(title);let ok=0,tot=0,score=0,step=0,total=q.filter(isQ).length;const miss=new Map();
   G.cleanup=()=>{clearTimeout(lsTimer);try{stopListen()}catch(e){}};
-  const hud=()=>G.hud(`<span class="chip">${Math.min(step,total)}/${total+[...miss.values()].reduce((a,b)=>a+b,0)}</span><span class="chip">⭐ ${score}</span><span class="chip">✅ ${ok}</span>`);
+  const hud=()=>G.hud(`<span class="chip">${Math.min(step,total)}/${total+[...miss.values()].reduce((a,b)=>a+b,0)}</span><span class="chip">⭐ ${score}</span><span class="chip">✅ ${ok}</span>${hudX?hudX():''}`);
   const fin=()=>{const weak=[...miss.keys()];const nxt=S.words.filter(w=>w.uz&&w.st.seen).reduce((a,w)=>{const t=Date.now()+DAY;if(w.srs.due<=t)a++;if(w.srs.reps&&s2(w).due<=t)a++;return a},0);
     S.forgotQ=(S.forgotQ||[]).filter(id=>!q._done||!q._done.has(id));save();
-    G.finish(id,{score,ok,total:tot,extra:`${weak.length?`<div class="glass" style="padding:12px;text-align:left;margin:10px 0"><b>😓 Qiyin bo'lgan so'zlar</b> <span class="mut small">(10 daqiqadan so'ng va ertaga yana chiqadi)</span>${weak.map(w=>`<div style="margin-top:6px">${lvlTag(w.level)} <b>${esc(w.en)}</b> — ${esc(w.uz)}</div>`).join('')}</div>`:''}
+    G.finish(id,{score,ok,total:tot,extra:`${weak.length&&!['master','retest'].includes(id)?`<div class="glass" style="padding:12px;text-align:left;margin:10px 0"><b>😓 Qiyin bo'lgan so'zlar</b> <span class="mut small">(10 daqiqadan so'ng va ertaga yana chiqadi)</span>${weak.map(w=>`<div style="margin-top:6px">${lvlTag(w.level)} <b>${esc(w.en)}</b> — ${esc(w.uz)}</div>`).join('')}</div>`:''}
       <p class="mut small">🔁 Ertagacha takrorlanadiganlar: <b>${nxt}</b> ta. Har safar to'g'ri topsangiz, keyingi takror uzoqroqqa suriladi (1 → 3 → 8 → 20 kun …) — so'z bir umrlik xotiraga o'tadi.</p>${done?done():''}`})};
   q._done=new Set();
-  const next=()=>{clearTimeout(lsTimer);if(!q.length)return fin();const it=q.shift();if(it.mode!=='intro')step++;hud();render(it)};
+  const next=()=>{clearTimeout(lsTimer);try{stopListen()}catch(e){}if(!q.length){const m=more&&more();if(m&&m.length){total+=m.filter(isQ).length;q.push(...m)}else return fin()}const it=q.shift();if(isQ(it))step++;hud();render(it)};
   /* Javob natijasi */
   const result=(it,good,qv,box,note='')=>{const {w,dir}=it;tot++;
     if(good){ok++;score+=qv>=5?15:qv>=4?12:8;sfx.ok();answer(w,true,{dir,q:qv,xp:qv>=5?12:10});if(dir==='uz')q._done.add(w.id)}
     else{sfx.bad();answer(w,false,{dir});const k=(miss.get(w)||0)+1;miss.set(w,k);
       /* xato so'z shu mashqning o'zida 3 ta savoldan keyin yana chiqadi (osonroq shaklda) */
-      if(k<=2)q.splice(Math.min(3,q.length),0,{w,dir,mode:k>=2||it.mode==='mc'?'mc':it.mode==='say'?'type':'mc',retry:1});
+      if(k<=2){let pos=Math.min(3,q.length);while(pos<q.length&&!isQ(q[pos]))pos++;q.splice(pos,0,{w,dir,mode:k>=2||it.mode==='mc'?'mc':it.mode==='say'?'type':'mc',retry:1})}
       if(k>=2||w.srs.lapses+s2(w).lapses>=3)aiMnem(w).then(()=>{const m=box.querySelector('.mnslot');if(m)m.innerHTML=mnHTML(w)})}
-    save();box.querySelector('.res').innerHTML=`<div class="fred" style="font-size:22px;color:${good?'#4ade80':'#fb7185'}">${good?(qv>=5?'🌟 Zo\'r!':'✅ To\'g\'ri!'):'❌ Javob:'}</div>
+    onRes&&onRes(it,good);save();box.querySelector('.res').innerHTML=`<div class="fred" style="font-size:22px;color:${good?'#4ade80':'#fb7185'}">${good?(qv>=5?'🌟 Zo\'r!':'✅ To\'g\'ri!'):'❌ Javob:'}</div>
       <div class="bigword" style="font-size:30px">${esc(dir==='uz'?w.en:w.uz)}</div><div class="mut">${esc(w.en)} ${esc(w.ipa||'')} — ${esc(w.uz)}</div>${note}<div class="mnslot">${good?'':mnHTML(w)}</div>
       <div class="row" style="justify-content:center;margin-top:12px"><button class="btn cy" id="lnx">Keyingi ➜</button></div>`;
     sayW(w);const b=box.querySelector('#lnx');b.focus();b.onclick=next;if(good&&qv>=4)lsTimer=setTimeout(()=>{if(box.isConnected&&box.querySelector('#lnx'))next()},2200)};
-  function render(it){const {w,dir,mode}=it;const box=$('#gBody');const tag=dir==='uz'?'🇺🇿 → 🇬🇧 Inglizchasini eslang':'🇬🇧 → 🇺🇿 Ma\'nosini eslang';
+  function render(it){const {w,dir,mode}=it;const box=$('#gBody');if(LMODES[mode])return LMODES[mode](it,box,{next,result});const tag=dir==='uz'?'🇺🇿 → 🇬🇧 Inglizchasini eslang':'🇬🇧 → 🇺🇿 Ma\'nosini eslang';
     if(mode==='intro'){const nw=!w.st.seen;if(nw)day().learnN=(day().learnN||0)+1;
       box.innerHTML=`<div class="stagebox lq"><span class="newtag" ${nw?'':'style="background:#db2777"'}>${nw?"🆕 YANGI SO'Z":"🔁 ESLAB OLAMIZ"}</span><div>${lvlTag(w.level)}</div><div class="bigword" style="margin-top:8px">${esc(w.en)}</div><div class="ipa-big">${esc(w.ipa||'')}</div>
         <div class="bigword" style="font-size:30px;color:var(--gold)">${esc(w.uz)}</div>${w.ru?`<div class="mut small">🇷🇺 ${esc(w.ru)}</div>`:''}${mnHTML(w)}
@@ -146,7 +149,7 @@ function lRun(q,{id='smart',title='🧠 Aqlli mashq',done}={}){if(!q||!q.length)
   next()}
 
 /* ---------- O'yinlar ---------- */
-function gSmart(){const q=smartQueue(15);if(!q)return;lRun(q,{id:'smart',title:q.free?"🧠 Aqlli mashq · erkin":"🧠 Aqlli mashq"})}
+function gSmart(){const q=smartQueue(15);if(!q)return;if(q.free&&typeof mStart==='function'&&pool0().filter(w=>w.uz&&!w.st.seen).length>=2)return mStart();lRun(q,{id:'smart',title:q.free?"🧠 Aqlli mashq · erkin":"🧠 Aqlli mashq"})}
 function gRecall(){const ws=pickDir('uz',10);if(!ws)return;lRun(ws.map(w=>({w,dir:'uz',mode:hasSR()&&s2(w).reps>=2&&Math.random()<.3?'say':'type'})),{id:'recall',title:"🇺🇿 O'zbekchadan eslash"})}
 function gUzWrite(){const ws=pickDir('en',10);if(!ws)return;lRun(ws.map(w=>({w,dir:'en',mode:'type'})),{id:'uzwrite',title:"✍️ Tarjimasini yozing"})}
 (()=>{const old={...GAMES};Object.keys(GAMES).forEach(k=>delete GAMES[k]);
@@ -156,6 +159,7 @@ function gUzWrite(){const ws=pickDir('en',10);if(!ws)return;lRun(ws.map(w=>({w,d
     uzwrite:{e:'✍️',n:'Tarjimasini yozing',d:"Inglizcha so'zning o'zbekchasini xotiradan yozing",c:'#e11d48',run:()=>gUzWrite()}},old)})();
 /* Yangi qo'shilgan so'zlarni darhol o'rganish taklifi */
 async function offerLearnNew(ws){ws=ws.filter(w=>w.uz);if(ws.length<2)return;await sleep(600);
+  if(typeof mStart==='function'){const k=await ask('🎯',"So'zlarni hozir mukammal yodlaymizmi?",`<b>${ws.length} ta</b> yangi so'z qo'shildi. 4 tadan guruhlab, har guruhni kichik hikoya ichida o'rgatamiz; har yangi guruhda oldingilar ham takrorlanadi. Qiyin so'zlarga alohida testlar, 30 daqiqadan keyin esa nazorat sinovi bo'ladi.`,[["▶ Ha, boshlaymiz",'gr'],['Keyinroq','ghost']]);if(k===0)mStart(ws);return}
   const k=await ask('🚀',"So'zlarni hozir o'rganamizmi?",`<b>${ws.length} ta</b> yangi so'z qo'shildi. Qisqa mashq: har birini tanishtiraman, keyin ham 🇬🇧→🇺🇿, ham 🇺🇿→🇬🇧 so'rayman. Ertaga va keyingi kunlarda o'zim eslataman.`,[["▶ Ha, boshlaymiz",'gr'],['Keyinroq','ghost']]);if(k!==0)return;
   const W=shuffle(ws).slice(0,8);const q=[];W.forEach(w=>{q.push({w,mode:'intro'});q.push({w,dir:'en',mode:'mc'})});const q2=spread(q);W.forEach(w=>q2.push({w,dir:'uz',mode:'mc'}));lRun(q2,{id:'smart',title:"🆕 Yangi so'zlar"})}
 
