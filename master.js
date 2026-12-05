@@ -32,18 +32,23 @@ const mAlive=()=>{const m=S.mset;return m&&m.phase!=='done'&&m.ids.some(mW)?m:nu
 
 /* ---------- 🤖 Sahna: guruh so'zlari bilan kichik hikoya ---------- */
 const mAiP={};
-function mScene(m,g){const key=m.t0+':'+g;if(m.st&&m.st[g])return Promise.resolve(m.st[g]);if(mAiP[key])return mAiP[key];
-  const ws=mGroups(m)[g].map(mW).filter(Boolean);if(!navigator.onLine||typeof aiJSON!=='function'||!ws.length)return Promise.resolve(null);
-  return mAiP[key]=(async()=>{try{
-    const j=await aiJSON([{role:'system',content:`You make learning English words EASY and FUN for an Uzbek student. Write ONE short vivid mini-story (4-6 simple sentences, max 75 words, easy grammar, present or past simple) set in a concrete, funny or exciting everyday scene. Use EVERY target word at least once, exactly in the given meaning, and wrap each target word as **word**. The story must make the meaning of each word obvious from context. Then for each word give a memory hook and one extra example. Respond ONLY with JSON {"title_uz":"short Uzbek (Latin) title of the scene with an emoji","story":"...","story_uz":"natural Uzbek (Latin script) translation of the story","items":[{"en":"","hook_uz":"vivid, funny Uzbek (Latin) memory hook linking the SOUND of the English word to its meaning, 1 sentence","example":"another simple natural sentence (max 12 words) using the word","example_uz":"Uzbek (Latin) translation"}]}`},
-      {role:'user',content:ws.map(w=>`${w.en}${w.pos?' ('+w.pos+')':''} = ${w.uz}`).join('\n')}],{temp:.8,ms:70000,wait:150000});
+/* Bitta AI so'rovi: hikoya + multfilm ssenariysi + eslab qolish usullari */
+async function aiPack(ws){if(!navigator.onLine||typeof aiJSON!=='function'||!ws.length)return null;try{
+    const j=await aiJSON([{role:'system',content:`You make learning English words EASY and FUN for an Uzbek student. Write ONE short vivid mini-story (4-6 simple sentences, max 75 words, easy grammar, present or past simple) set in a concrete, funny or exciting everyday scene. Use EVERY target word at least once, exactly in the given meaning, and wrap each target word as **word**. The story must make the meaning of each word obvious from context. Then for each word give a memory hook and one extra example. ALSO write a short funny CARTOON dialogue ("cine") for two characters in a vivid place: 6-8 short spoken lines (max 12 words each, natural spoken English), where EVERY target word is said at least TWICE in different lines, in the given meaning, so the meaning is obvious from the situation. Respond ONLY with JSON {"title_uz":"short Uzbek (Latin) title of the scene with an emoji","story":"...","story_uz":"natural Uzbek (Latin script) translation of the story","items":[{"en":"","hook_uz":"vivid, funny Uzbek (Latin) memory hook linking the SOUND of the English word to its meaning, 1 sentence","example":"another simple natural sentence (max 12 words) using the word","example_uz":"Uzbek (Latin) translation"}],"cine":{"place":"one of: cafe, street, school, space, home, park, office, beach, forest, market, kitchen, shop","scenery":"3-4 emojis that draw the place","cast":[{"name":"","emoji":"one person or animal emoji","g":"f or m"},{"name":"","emoji":"","g":""}],"lines":[{"who":0,"en":"","uz":"Uzbek (Latin) translation","act":"one emoji showing the action or emotion"}]}}`},
+      {role:'user',content:ws.map(w=>`${w.en}${w.pos?' ('+w.pos+')':''} = ${w.uz}`).join('\n')}],{temp:.8,ms:90000,wait:150000});
     if(!j||!j.story)return null;
     const sc={t:String(j.title_uz||'').slice(0,80),s:String(j.story).slice(0,700),u:String(j.story_uz||'').slice(0,900)};
+    const C=j.cine;if(C&&Array.isArray(C.lines)&&C.lines.length>=3){const cast=(Array.isArray(C.cast)?C.cast:[]).slice(0,2).map((c,k)=>({n:String(c.name||['Mia','Tom'][k]).slice(0,16),e:String(c.emoji||['👩','👨'][k]).slice(0,8),g:c.g==='m'?'m':c.g==='f'?'f':(k?'m':'f')}));
+      while(cast.length<2)cast.push(cast.length?{n:'Tom',e:'👨',g:'m'}:{n:'Mia',e:'👩',g:'f'});
+      sc.c={p:String(C.place||'street').toLowerCase(),bg:String(C.scenery||'').slice(0,24),cast,l:C.lines.slice(0,10).map(x=>({w:x.who==1?1:0,en:String(x.en||'').slice(0,140),uz:String(x.uz||'').slice(0,180),a:String(x.act||'').slice(0,8)})).filter(x=>x.en)}}
     (j.items||[]).forEach(x=>{const w=ws.find(y=>norm(y.en)===norm(x.en||''));if(!w||w.mn||!x.hook_uz)return;
       w.mn={h:String(x.hook_uz).slice(0,240),ex:String(x.example||'').slice(0,140),exUz:String(x.example_uz||'').slice(0,160)};if(!w.ex&&w.mn.ex)w.ex=w.mn.ex});
     /* hikoyadagi gaplar — "o'qish" bosqichi uchun */
     const sents=sc.s.replace(/\*\*/g,'').split(/(?<=[.!?])\s+/);ws.forEach(w=>{const x=sents.find(t=>usesWord(t,w.en));if(x){w.ctx=x;if(!w.ex)w.ex=x}});
-    if(S.mset&&S.mset.t0===m.t0){(S.mset.st=S.mset.st||{})[g]=sc}save();return sc}catch(e){return null}finally{delete mAiP[key]}})()}
+    save();return sc}catch(e){return null}}
+function mScene(m,g){const key=m.t0+':'+g;if(m.st&&m.st[g])return Promise.resolve(m.st[g]);if(mAiP[key])return mAiP[key];
+  const ws=mGroups(m)[g].map(mW).filter(Boolean);
+  return mAiP[key]=aiPack(ws).then(sc=>{if(sc&&S.mset&&S.mset.t0===m.t0){(S.mset.st=S.mset.st||{})[g]=sc;save()}return sc}).finally(()=>{delete mAiP[key]})}
 const storyHTML=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const pmapHTML=(m,curG)=>{const n=mGroups(m).length;if(n>40)return`<div class="mut small" style="text-align:center">🪐 ${Math.min(curG,n)}/${n} sayyora</div>`;
   return`<div class="pmap">${Array.from({length:n},(_,i)=>`<i class="${i<curG?'d':i===curG?'c':''}">${i<curG?'⭐':i===curG?'🚀':'🪐'}</i>`).join('')}</div>`};

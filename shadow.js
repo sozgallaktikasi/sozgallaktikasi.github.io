@@ -157,7 +157,7 @@ function shSetup(){const o=shO();G.open('🎧 Soya mashqi');G.hud('');
   $('#shAuto').onchange=e=>{o.auto=e.target.checked;save()};const rc=$('#shRecC');if(rc)rc.onchange=e=>{o.rec=e.target.checked;save()};
   $('#shGo').onclick=()=>shRun()}
 
-function shPool(){const o=shO();let P=[];
+function shPool(){const o=shO();let P=[];if(window.shCustom&&shCustom.length){P=shCustom;window.shCustom=null;return P}
   if(o.src==='street')P=shuffle(spAll().filter(x=>x.ex&&x.ex.split(' ').length>=2&&(spAcc==='all'||x.acc==='all'||x.acc===spAcc))).slice(0,o.n).map(x=>({en:x.ex,uz:`💬 ${x.st} = ${x.fo} · ${x.uz}`,acc:x.acc}));
   if(o.src==='mine'){P=shuffle(S.words.filter(w=>w.ex&&w.ex.split(' ').length>=3)).slice(0,o.n).map(w=>({en:w.ex.trim(),uz:`⭐ ${w.en} — ${w.uz}`,acc:spAcc}));
     if(P.length<3){toast("Misol gapli so'zlaringiz kam — darajaga mos gaplar olindi");P=[]}}
