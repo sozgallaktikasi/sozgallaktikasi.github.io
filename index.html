@@ -636,16 +636,17 @@ function fixScript(word){if(UNIQ_CYR.test(word))return[...word].map(ch=>LAT2CYR[
 const fixWords=s=>s.split(/(\s+)/).map(fixScript).join('');
 const POSMAP={ph:'phrase',n:'noun',noun:'noun',a:'adj',adj:'adj',adjective:'adj',v:'verb',verb:'verb',adv:'adv',adverb:'adv',phr:'phrase',phrase:'phrase',prep:'prep',pron:'pron',conj:'conj',idiom:'idiom'};
 const POSUZ={noun:'ot',adj:'sifat',verb:"fe'l",adv:'ravish',phrase:'ibora',prep:"ko'makchi",pron:'olmosh',conj:"bog'lovchi",idiom:'idioma'};
-function cleanEn(s){let pos='';s=fixWords(String(s||''));
+function cleanEn(s){let pos='';s=fixWords(String(s||'')).replace(/([A-Za-z])-\s+(?=[A-Za-z])/g,'$1-');
   // "(of/towards sb/sth)", "(about sb/sth)" kabi izohlarni olib tashlash
   s=s.replace(/[\(\[]([^)\]]*\b(sb|sth|smb|smth|sb's|someone|something)\b[^)\]]*)[\)\]]?/ig,' ');
   s=s.replace(/[\(\[\{]\s*(noun|adjective|adverb|verb|phrase|idiom|adj|adv|phr|ph|prep|pron|conj|n|a|v)\s*\.?\s*[\)\]\}]?/ig,(m,p)=>{pos=POSMAP[p.toLowerCase()]||pos;return ' '});
   s=s.replace(/\s\(?(n|a|v|adj|adv)\)\s*$/i,(m,p)=>{pos=POSMAP[p.toLowerCase()]||pos;return ''});
+  s=s.replace(/\b(somebody|something|someone|sb|sth)\s*\/\s*(somebody|something|someone|sb|sth)\b/gi,'$1');
   const alt=s.split(/\s*\/\s*/);if(alt.length>1&&alt.every(x=>x.trim().split(/\s+/).length>=2))s=alt[0];
   s=s.replace(/^[\s\d|.,)\]:;-]+/,'').replace(/[^A-Za-z' -]/g,' ').replace(/\s+/g,' ').trim().toLowerCase().replace(/^[-' ]+|[-' ]+$/g,'');
   const OKEND=new Set(['up','in','on','of','at','to','it','me','us','by','go','do','so','be','no','ok']),tk=s.split(' ');
   while(tk.length>1&&tk[tk.length-1].length<=2&&!OKEND.has(tk[tk.length-1]))tk.pop();while(tk.length>1&&tk[0].length===1&&tk[0]!=='a')tk.shift();s=tk.join(' ');return{en:s,pos}}
-function cleanTr(s){s=fixWords(String(s||'')).replace(/[’‘`´ʻʼ′*]/g,"'").replace(/'{2,}/g,"'").replace(/([a-z'])[1|!]([a-z])/gi,'$1i$2').replace(/([a-z']{2})[1|!](?=$|[\s,.;])/gi,'$1i').replace(/(^|[^a-z])0'/gi,"$1o'").replace(/([a-z])0([a-z])/gi,'$1o$2');
+function cleanTr(s){s=fixWords(String(s||'')).replace(/(\p{L})-\s+(?=\p{L})/gu,'$1-').replace(/[’‘`´ʻʼ′*]/g,"'").replace(/'{2,}/g,"'").replace(/([a-z'])[1|!]([a-z])/gi,'$1i$2').replace(/([a-z']{2})[1|!](?=$|[\s,.;])/gi,'$1i').replace(/(^|[^a-z])0'/gi,"$1o'").replace(/([a-z])0([a-z])/gi,'$1o$2');
   s=s.replace(/\s+[\d=~—–\-]{1,2}$/,'').replace(/\s+[^\s\d()]$/,'').replace(/\s*(\d+)\s*\)\s*/g,' $1) ').replace(/[|_«»"]/g,' ').replace(/\s+/g,' ').trim().replace(/[.,;:]+$/,'').replace(/^[\-–—:=]+\s*/,'').replace(/^['"“”„]+|['"“”„]+$/g,'').replace(/(^|\s)[^\s]*[—–][^\s]*(?=\s|$)/g,' ').trim();return s.toLowerCase()}
 /* Tarjimani o'zbekcha va ruschaga ajratish (o'zbek kirill harflari ў қ ғ ҳ bo'lsa — o'zbekcha) */
 /* O'zbekcha OCR xatolarini tuzatish (o/q, ij, ikki unli orasida) */
@@ -688,9 +689,13 @@ function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Ar
     if(d){run+=1+gap;gap=0}else if(run&&gap<3&&y<H)gap++;else{if(run>=minV)vs[x]+=run;run=0;gap=0}}}
   const R=20,Sm=new Float32Array(W);let acc=0;for(let x=0;x<W;x++){acc+=vs[x];if(x-2*R-1>=0)acc-=vs[x-2*R-1];if(x-R>=0)Sm[x-R]=acc}
   const thr=H*.28,peaks=[];for(let x=1;x<W-1;x++)if(Sm[x]>=thr&&Sm[x]>=Sm[x-1]&&Sm[x]>=Sm[x+1]){if(peaks.length&&x-peaks[peaks.length-1].x<35){if(Sm[x]>peaks[peaks.length-1].s)peaks[peaks.length-1]={x,s:Sm[x]}}else peaks.push({x,s:Sm[x]})}
+  {const mxS=Math.max(...peaks.map(p=>p.s));for(let i=peaks.length-1;i>=0;i--)if(peaks[i].s<mxS*.25)peaks.splice(i,1)}
   if(peaks.length<3)return null;
   const bands=[];for(let i=0;i<peaks.length-1;i++){const a=peaks[i].x,b=peaks[i+1].x;if(b-a>W*.1)bands.push({xa:a,xb:b})}if(bands.length<2)return null;
-  const two=[...bands].sort((p,q)=>(q.xb-q.xa)-(p.xb-p.xa)).slice(0,2).sort((p,q)=>p.xa-q.xa);
+  // Ustunlar: chapdagi birinchi keng ustun — inglizcha, yonidagi — tarjima, undan keyingisi (bo'lsa) — ruscha. Tor ustunlar (raqam, qo'shni sahifa bo'lagi) tashlanadi
+  const mxw=Math.max(...bands.map(b=>b.xb-b.xa)),cand=bands.filter(b=>b.xb-b.xa>=mxw*.45),adj=(a,b)=>Math.abs(b.xa-a.xb)<10;let two=null;
+  for(let i=0;i+1<cand.length&&!two;i++)if(adj(cand[i],cand[i+1]))two=[cand[i],cand[i+1]];
+  if(two){const r3=cand.find(b=>adj(two[1],b));if(r3)two.push(r3)}else two=[...bands].sort((p,q)=>(q.xb-q.xa)-(p.xb-p.xa)).slice(0,2).sort((p,q)=>p.xa-q.xa);
   // Gorizontal chiziqlar HAR BIR USTUNDA ALOHIDA topiladi (varaq bukilgan bo'lsa, o'ng va chap ustun chiziqlari bir tekisda bo'lmaydi)
   const findL=(xa,xb)=>{const S=40,pts=[];for(let xs=xa+14;xs+S<=xb-14;xs+=S){const prof=new Uint16Array(H);for(let y=8;y<H-8;y++){let c=0;for(let x=xs;x<xs+S;x++){const i=y*W+x,m=Math.min(G[i-W],G[i],G[i+W]);if(m+8<G[i-7*W]&&m+8<G[i+7*W])c++}prof[y]=c}
       const ys=[];for(let y=2;y<H-2;y++)if(prof[y]>=S*.7&&prof[y]>=prof[y-1]&&prof[y]>=prof[y+1]){if(ys.length&&y-ys[ys.length-1]<8){if(prof[y]>prof[ys[ys.length-1]])ys[ys.length-1]=y}else ys.push(y)}pts.push({x:xs+S/2,ys})}
@@ -702,16 +707,22 @@ function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Ar
     const xc=(xa+xb)/2;lines.sort((p,q)=>p.f(xc)-q.f(xc));const L=[];lines.forEach(l=>{if(L.length&&l.f(xc)-L[L.length-1].f(xc)<14)return;L.push(l)});return L};
   const EL=findL(two[0].xa,two[0].xb),TL=findL(two[1].xa,two[1].xb);if(EL.length<4)return null;
   const xd=two[0].xb,ex=(two[0].xa+two[0].xb)/2,xm=ex,sp=med(EL.slice(1).map((l,i)=>l.f(ex)-EL[i].f(ex)))||40;
+  // Topilmagan (xira) chiziq: taxminiy joy atrofida eng "chiziqqa o'xshash" egri chiziqni qidiramiz
+  const lineAt=(f,xa,xb)=>{let c=0,n=0;for(let x=xa+12;x<xb-12;x+=3){const y=Math.round(f(x));if(y<9||y>=H-9)continue;n++;for(let d=-1;d<=1;d++){const i=(y+d)*W+x,m=Math.min(G[i-1],G[i],G[i+1]);if(m+6<G[i-6*W]&&m+6<G[i+6*W]){c++;break}}}return n?c/n:0},
+    snapL=(f0,xa,xb,R,th=.6)=>{let bd=0,bs=0;for(let d=-Math.round(R);d<=R;d++){const q=lineAt(x=>f0(x)+d,xa,xb);if(q>bs+.02||(q>=bs-.02&&Math.abs(d)<Math.abs(bd))&&q>=bs){bs=q;bd=d}}return{f:bs>=th?x=>f0(x)+bd:f0,b:0}};
   // Chap va o'ng chiziqlarni o'rtadagi vertikal chiziq yonida juftlash
   const usedT=new Set(),pairs=EL.map(e=>{const ye=e.f(xd);let bj=-1,bd=1e9;TL.forEach((t,j)=>{if(usedT.has(j))return;const d=Math.abs(t.f(xd)-ye);if(d<bd){bd=d;bj=j}});if(bj>=0&&bd<sp*.45){usedT.add(bj);return{e,t:TL[bj]}}return{e,t:null}});
   pairs.forEach(p=>{if(p.t)return;const ye=p.e.f(xd),nb=pairs.filter(q=>q.t).sort((a,b)=>Math.abs(a.e.f(xd)-ye)-Math.abs(b.e.f(xd)-ye))[0];
-    if(nb){const tt=nb.t,y0=tt.f(xd);p.t={f:x=>ye+(tt.f(x)-y0),b:tt.b}}else p.t=p.e});
+    if(nb){const tt=nb.t,y0=tt.f(xd),f0=x=>ye+(tt.f(x)-y0);p.t=snapL(f0,two[1].xa,two[1].xb,sp*.45)}else p.t=p.e});
+  // 3-ustun (ruscha): o'z chiziqlarini topib, tarjima chiziqlari bilan juftlaymiz (varaq bukilgan bo'lsa ham qatorlar siljimaydi)
+  let RL=[];const usedR=new Set();if(two[2]){RL=findL(two[2].xa,two[2].xb);const xr=two[1].xb,used=usedR;pairs.forEach(p=>{const yt=p.t.f(xr);let bj=-1,bd=1e9;RL.forEach((l,j)=>{if(used.has(j))return;const d=Math.abs(l.f(xr)-yt);if(d<bd){bd=d;bj=j}});
+    if(bj>=0&&bd<sp*.4){used.add(bj);p.r=RL[bj]}else{const t=p.t,y=t.f(xr),d=(y-t.f(xr-80))/80;p.r=snapL(x=>y+d*(x-xr),two[2].xa,two[2].xb,sp*.45)}})}
   // Har bir qator uchun vertikal chiziqlarni aniq topish (ular ham qiya bo'lishi mumkin)
   const vIn=(xa,xb,yt,yb,th=.6)=>{let bx=-1,bc=-1;const y0=Math.round(yt)+5,y1=Math.round(yb)-5;for(let x=Math.max(9,xa);x<=Math.min(W-10,xb);x++){let c=0;for(let y=y0;y<y1;y++){const i=y*W+x,m=Math.min(G[i-1],G[i],G[i+1]);if(m+8<G[i-8]&&m+8<G[i+8])c++}if(c>bc){bc=c;bx=x}}return bc>(y1-y0)*th?bx:-1};
   const vAt=(xg,yt,yb)=>vIn(xg-28,xg+28,yt,yb);
   const rows=[];for(let i=0;i<pairs.length-1;i++){const T=pairs[i].e,Bo=pairs[i+1].e,TT=pairs[i].t,TB=pairs[i+1].t;const yt=T.f(ex),yb=Bo.f(ex);if(yb-yt<16)continue;
     const v1=vAt(xd,T.f(xd),Bo.f(xd));if(v1<0)continue;const v0=vAt(two[0].xa,T.f(two[0].xa),Bo.f(two[0].xa)),v2=vAt(two[1].xb,TT.f(two[1].xb),TB.f(two[1].xb));
-    const l0=v0<0?two[0].xa:v0,vn=vIn(l0+15,l0+Math.round((v1-l0)*.28),yt,yb,.88),vL=vIn(Math.max(9,l0-Math.round((v1-l0)*.35)),l0-30,yt,yb,.6);rows.push({T,B:Bo,TT,TB,v:[vn>0?vn:l0,v1,v2<0?two[1].xb:v2],nx:vn>0?[l0,vn]:(vL>0?[vL,l0]:null)})}
+    const l0=v0<0?two[0].xa:v0,vn=vIn(l0+15,l0+Math.round((v1-l0)*.28),yt,yb,.88),vL=vIn(Math.max(9,l0-Math.round((v1-l0)*.35)),l0-30,yt,yb,.6);const v3=two[2]?(()=>{const x=vAt(two[2].xb,TT.f(two[2].xb),TB.f(two[2].xb));return x<0?two[2].xb:x})():0;rows.push({T,B:Bo,TT,TB,RT:pairs[i].r,RB:pairs[i+1].r,v:[vn>0?vn:l0,v1,v2<0?two[1].xb:v2],v3,nx:vn>0?[l0,vn]:(vL>0?[vL,l0]:null)})}
   // Juda baland qator ichida (ikkala ustunda ham) chiziq bo'lsa — bu ikki qator, bo'lamiz
   // Chiziq = uzun uzluksiz qorong'i yo'l (matn harflari esa qisqa bo'laklar). Faqat 50px dan uzun bo'laklar hisoblanadi
   const lineScore=(fa,fb,u,xa,xb)=>{let cov=0,run=0,gap=0,n=0;const fl=()=>{if(run>=50)cov+=run;run=0};for(let x=xa+20;x<xb-20;x++){const yt=fa(x),yb=fb(x),y=Math.round(yt+(yb-yt)*u);if(y<9||y>=H-9)continue;n++;let hit=0;
@@ -723,9 +734,10 @@ function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Ar
   const bandsU=(fa,fb,xa,xb)=>{const out=[];let st=-1,gp=0,last=0;for(let u=.03;u<=.97;u+=.01){let c=0,n=0;for(let x=xa+15;x<xb-15;x+=2){const yt=fa(x),y=Math.round(yt+(fb(x)-yt)*u);if(y<3||y>=H-3)continue;n++;for(let d=-1;d<=1;d++)if(!B[(y+d)*W+x]){c++;break}}
       if(n&&c/n>.05){if(st<0)st=u;last=u;gp=0}else if(st>=0&&++gp>1){out.push([st,last]);st=-1;gp=0}}if(st>=0)out.push([st,last]);return out};
   const numBands=(r)=>{const [xa,xb]=r.nx,xm2=(xa+xb)/2,yt=Math.round(r.T.f(xm2))+7,yb=Math.round(r.B.f(xm2))-7,bs=[];let st=-1,gp=0;
-    for(let y=yt;y<=yb;y++){let c=0;for(let x=xa+8;x<xb-8;x++)if(!B[y*W+x])c++;const ink=c>(xb-xa-16)*.06;
+    const cw=xb-xa-16,cnt=[];for(let y=yt;y<=yb;y++){let c=0;for(let x=xa+8;x<xb-8;x++)if(!B[y*W+x])c++;cnt.push(c)}const isL=i=>cnt[i]!==undefined&&cnt[i]>=cw*.6;
+    for(let y=yt;y<=yb;y++){const i=y-yt,c=cnt[i];const ink=c>cw*.06&&!isL(i)&&!isL(i-1)&&!isL(i+1)&&!isL(i-2)&&!isL(i+2);
       if(ink){if(st<0)st=y;gp=0}else if(st>=0&&++gp>5){if(y-gp-st>=10)bs.push([st,y-gp]);st=-1;gp=0}}if(st>=0&&yb-st>=10)bs.push([st,yb]);return{bs,yt:yt-7,yb:yb+7}};
-  for(let k=0;k<rows.length;k++){const r=rows[k];if(!r.nx||r.B.f(ex)-r.T.f(ex)<mh*1.4)continue;const {bs,yt,yb}=numBands(r);if(bs.length<2)continue;
+  for(let k=0;k<rows.length;k++){const r=rows[k];if(!r.nx||r.B.f(ex)-r.T.f(ex)<mh*.8)continue;const {bs,yt,yb}=numBands(r);if(bs.length<2)continue;
     const u0=((bs[0][1]+bs[1][0])/2-yt)/(yb-yt);if(u0<.2||u0>.8)continue;
     // Chiziq xira bo'lsa ham: matn qatorlari orasidagi bo'shliqdan bo'lamiz. 2-raqam qayerdan boshlansa, o'sha matn qatoridan yangi qator boshlanadi
     const xE=(r.v[0]+r.v[1])/2,xT=(r.v[1]+r.v[2])/2,absE=u=>r.T.f(xE)+(r.B.f(xE)-r.T.f(xE))*u,absT=u=>r.TT.f(xT)+(r.TB.f(xT)-r.TT.f(xT))*u;
@@ -733,7 +745,9 @@ function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Ar
     if(pe.length>=2){let iE=1;for(let j=2;j<pe.length;j++)if(Math.abs(absE(pe[j][0])-yN2)<Math.abs(absE(pe[iE][0])-yN2))iE=j;uE=(pe[iE-1][1]+pe[iE][0])/2;
       if(pt.length>=2){const off=absT(pt[0][0])-absE(pe[0][0]),want=absE(pe[iE][0])+off;let iT=1;for(let j=2;j<pt.length;j++)if(Math.abs(absT(pt[j][0])-want)<Math.abs(absT(pt[iT][0])-want))iT=j;uT=(pt[iT-1][1]+pt[iT][0])/2}}
     const T0=r.T,B0=r.B,TT0=r.TT,TB0=r.TB;
-    const M={f:x=>T0.f(x)+(B0.f(x)-T0.f(x))*uE,b:0},MT={f:x=>TT0.f(x)+(TB0.f(x)-TT0.f(x))*uT,b:0};rows.splice(k,1,{...r,B:M,TB:MT},{...r,T:M,TT:MT});k--}
+    // Bo'linadigan qator ichida juftlanmagan haqiqiy chiziq bo'lsa — taxmin o'rniga o'shani olamiz
+    const inner=(Ls,used,A,Bb,xx,want)=>{let best=null,bd=1e9;Ls.forEach((l,j)=>{if(used.has(j))return;const y=l.f(xx),a=A.f(xx),b=Bb.f(xx);if(y<a+12||y>b-12)return;const d=Math.abs(y-want);if(d<bd){bd=d;best=[l,j]}});if(best)used.add(best[1]);return best&&best[0]};
+    const M={f:x=>T0.f(x)+(B0.f(x)-T0.f(x))*uE,b:0},MTr=inner(TL,usedT,TT0,TB0,xT,absT(uT)),MT=MTr||{f:x=>TT0.f(x)+(TB0.f(x)-TT0.f(x))*uT,b:0};const MR=r.RT&&r.RB?(()=>{const a=r.RT,b=r.RB,xR=(r.v[2]+(r.v3||r.v[2]+200))/2;const fromT=!MTr?null:(()=>{const x2=r.v[2],y=MT.f(x2),d=(y-MT.f(x2-80))/80;return snapL(x=>y+d*(x-x2),r.v[2],r.v3||r.v[2]+200,sp*.35,.35)})();return inner(RL,usedR,a,b,xR,a.f(xR)+(b.f(xR)-a.f(xR))*uT)||fromT||{f:x=>a.f(x)+(b.f(x)-a.f(x))*uT,b:0}})():undefined;rows.splice(k,1,{...r,B:M,TB:MT,RB:MR},{...r,T:M,TT:MT,RT:MR});k--}
   // Matn chiziqdan chiqib ketgan bo'lsa (bukilgan varaq), chegarani matn tugagan bo'shliqqa suramiz — so'z kesilib qolmasin
   const inkAt=(f,d,xa,xb)=>{let c=0,n=0;for(let x=xa+12;x<xb-12;x+=2){const y=Math.round(f(x)+d);if(y<0||y>=H)continue;n++;if(!B[y*W+x])c++}return n?c/n:0};
   const shiftOf=(f,xa,xb,R)=>{const p=d=>inkAt(f,d,xa,xb)>.025;let a=0,b=0;while(a>-R&&p(a-1))a--;while(b<R&&p(b+1))b++;if(a>=-8&&b<=8)return 0;if(a<=-R||b>=R)return 0;return -a>b?b+3:a-3};
@@ -743,7 +757,7 @@ function detectGrid(B,W,H,G){const minV=Math.round(H*.03);const vs=new Float32Ar
   for(let k=0;k+1<rows.length;k++){const r=rows[k],q=rows[k+1];
     if(r.B===q.T){const R=Math.round(Math.min(r.B.f(ex)-r.T.f(ex),q.B.f(ex)-q.T.f(ex))*.6),N=shiftCurve(r.B,r.v[0],r.v[1],R);if(N)r.B=q.T=N}
     if(r.TB===q.TT){const xt=(r.v[1]+r.v[2])/2,R=Math.round(Math.min(r.TB.f(xt)-r.TT.f(xt),q.TB.f(xt)-q.TT.f(xt))*.6),N=shiftCurve(r.TB,r.v[1],r.v[2],R);if(N)r.TB=q.TT=N}}
-  return rows.length>=2?{en:two[0],tr:two[1],rows}:null}
+  return rows.length>=2?{en:two[0],tr:two[1],ru:two[2]||null,rows}:null}
 /* Nuqtalarga egri chiziq (y=a+bu+cu²) moslash — sahifa bukilgan bo'lsa ham */
 function fitCurve(ch){const n=ch.length,mx=ch.reduce((q,p)=>q+p[0],0)/n;const U=ch.map(p=>(p[0]-mx)/1000),Y=ch.map(p=>p[1]);
   const M=[[0,0,0,0],[0,0,0,0],[0,0,0,0]];U.forEach((u,i)=>{const r=[1,u,u*u];for(let j=0;j<3;j++){for(let k=0;k<3;k++)M[j][k]+=r[j]*r[k];M[j][3]+=r[j]*Y[i]}});
@@ -789,30 +803,45 @@ async function ocrGrid(img,sc,angle,onStage){const W=Math.round(img.width*sc),H=
     inkF=(f,d,xa,xb)=>{let c=0,n=0;for(let x=xa;x<xb;x+=2){const y=Math.round(f(x)+d);if(y<0||y>=H)continue;n++;if(!B[y*W+x])c++}return n?c/n:0},
     // Matn chiziqni kesib o'tadimi (4 bo'lakdan birortasida chiziqning ikkala tomonida ham siyoh bor)
     cross=(f,xa,xb)=>{const w=(xb-xa)/4;for(let j=0;j<4;j++){const a=xa+w*j+10,b=a+w-20;if(inkF(f,-9,a,b)>.06&&inkF(f,9,a,b)>.06)return true}return false},
-    XC=new Map(),mk=(r,i)=>i?(()=>{const et=cross(r.TT.f,r.v[1],r.v[2])?EXT:0,eb=cross(r.TB.f,r.v[1],r.v[2])?EXT:0;return{x0:Math.round(r.v[1]+pad+2),x1:Math.round(r.v[2]-pad-2),fT:x=>r.TT.f(x)-et,fB:x=>r.TB.f(x)+eb,pad,ext:[et,eb]}})():{x0:Math.round(r.v[0]+pad+2),x1:Math.round(r.v[1]-pad-2),fT:r.T.f,fB:r.B.f,pad};
+    tall=r=>true,XC=new Map(),mk=(r,i)=>i?(()=>{const et=tall(r)&&cross(r.TT.f,r.v[1],r.v[2])?EXT:0,eb=tall(r)&&cross(r.TB.f,r.v[1],r.v[2])?EXT:0;return{x0:Math.round(r.v[1]+pad+2),x1:Math.round(r.v[2]-pad-2),fT:x=>r.TT.f(x)-et,fB:x=>r.TB.f(x)+eb,pad,ext:[et,eb],tight:et||eb?{fT:r.TT.f,fB:r.TB.f,ext:[0,0]}:null}})():{x0:Math.round(r.v[0]+pad+2),x1:Math.round(r.v[1]-pad-2),fT:r.T.f,fB:r.B.f,pad};
   const enC=composeCells(G,W,H,grid.rows.map(r=>mk(r,0))),trC=composeCells(G,W,H,grid.rows.map(r=>mk(r,1)));
+  // 3-ustun (ruscha) bo'lsa: chiziqlar tarjima ustunidan davom ettiriladi
+  const mkRu=r=>{const xa=r.v[2],ln=f=>{const y=f(xa),d=(y-f(xa-80))/80;return x=>y+d*(x-xa)},T=r.RT?r.RT.f:ln(r.TT.f),Bf=r.RB?r.RB.f:ln(r.TB.f),et=tall(r)&&cross(T,r.v[2],r.v3)?EXT:0,eb=tall(r)&&cross(Bf,r.v[2],r.v3)?EXT:0;return{x0:Math.round(xa+pad+2),x1:Math.round(r.v3-pad-2),fT:x=>T(x)-et,fB:x=>Bf(x)+eb,pad,ext:[et,eb],tight:et||eb?{fT:T,fB:Bf,ext:[0,0]}:null}};
+  const ruC=grid.ru?composeCells(G,W,H,grid.rows.map(mkRu)):null;let ru=null;
   const wk=await getOCR('eng');await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
   ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Inglizcha ustun o'qilmoqda... ${Math.round(m.progress*100)}%`,.35+m.progress*.2)};const dE=(await wk.recognize(enC.canvas)).data;
   ocrLog=m=>{if(m.status==='recognizing text')onStage(`🔎 Tarjima ustuni o'qilmoqda... ${Math.round(m.progress*100)}%`,.55+m.progress*.2)};const dT=(await wk.recognize(trC.canvas)).data;
   const junk=w=>{const t=(w.text||'').replace(/[^\p{L}]/gu,'');return !t||(w.confidence<45&&t.length<=2&&!/^(va|u|i|o'?)$/i.test(t))};
   const en=cellTexts(wordsOf(dE),enC.map);let tr=cellTexts(wordsOf(dT).filter(w=>!junk(w)),trC.map);
-  try{const wr=await getOCR2('rus');await wr.setParameters({tessedit_pageseg_mode:'6'});ocrLog2=m=>{if(m.status==='recognizing text')onStage(`🇷🇺 Ruscha tarjima bor-yo'qligi tekshirilmoqda... ${Math.round(m.progress*100)}%`,.75+m.progress*.2)};
+  if(ruC)try{const wr=await getOCR2('rus');await wr.setParameters({tessedit_pageseg_mode:'6'});ocrLog2=m=>{if(m.status==='recognizing text')onStage(`🇷🇺 Ruscha ustun o'qilmoqda... ${Math.round(m.progress*100)}%`,.75+m.progress*.15)};
+    ru=cellTexts(wordsOf((await wr.recognize(ruC.canvas)).data).filter(w=>!junk(w)),ruC.map)}catch(e){}
+  else try{const wr=await getOCR2('rus');await wr.setParameters({tessedit_pageseg_mode:'6'});ocrLog2=m=>{if(m.status==='recognizing text')onStage(`🇷🇺 Ruscha tarjima bor-yo'qligi tekshirilmoqda... ${Math.round(m.progress*100)}%`,.75+m.progress*.2)};
     const dR=(await wr.recognize(trC.canvas)).data;tr=mergeRu(tr,cellTexts(wordsOf(dR),trC.map))}catch(e){}
   // Ishonchi past kataklarni kattalashtirib qayta o'qish va yaxshirog'ini tanlash
   const avg=c=>c.words.length?c.words.reduce((q,w)=>q+w.confidence,0)/c.words.length:0;
   const good=c=>/[A-Za-zЀ-ӿ]{3}/.test(c.text||''),score=c=>avg(c)+(good(c)?14:0)-((c.text||'').replace(/[A-Za-zЀ-ӿ' ,.()\-]/g,'').length*4);
-  const one1=async(cell,z)=>{const one=composeCells(G,W,H,[cell]);let cv=one.canvas;if(z>1){cv=document.createElement('canvas');cv.width=one.canvas.width*z|0;cv.height=one.canvas.height*z|0;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(one.canvas,0,0,cv.width,cv.height)}
-    const [ma,mb]=one.map[0],ws=wordsOf((await wk.recognize(cv)).data).filter(w=>{if(!w.text||!w.text.trim())return false;const yc=(w.bbox.y0+w.bbox.y1)/2/z;return yc>=ma-8&&yc<=mb+8&&!junk(w)});if(!ws.length)return null;const sw=lineSort(ws);return{text:sw.map(w=>w.text).join(' '),conf:Math.min(...sw.map(w=>w.confidence)),words:sw}};
-  const redo=async(list,cells,label,p0)=>{const idx=list.map((c,i)=>[score(c),i]).filter(([q,i])=>(avg(list[i])<82||!good(list[i]))&&cells[i].x1-cells[i].x0>10).sort((a,b)=>a[0]-b[0]).slice(0,18).map(x=>x[1]);
+  const one1=async(cell,z,W2=wk)=>{const one=composeCells(G,W,H,[cell]);let cv=one.canvas;if(z>1){cv=document.createElement('canvas');cv.width=one.canvas.width*z|0;cv.height=one.canvas.height*z|0;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(one.canvas,0,0,cv.width,cv.height)}
+    const [ma,mb]=one.map[0],ws=wordsOf((await W2.recognize(cv)).data).filter(w=>{if(!w.text||!w.text.trim())return false;const yc=(w.bbox.y0+w.bbox.y1)/2/z;return yc>=ma-8&&yc<=mb+8&&!junk(w)});if(!ws.length)return null;const sw=lineSort(ws);return{text:sw.map(w=>w.text).join(' '),conf:Math.min(...sw.map(w=>w.confidence)),words:sw}};
+  const redo=async(list,cells,label,p0,W2=wk,cap=30)=>{const idx=list.map((c,i)=>[score(c),i]).filter(([q,i])=>(avg(list[i])<82||!good(list[i]))&&cells[i].x1-cells[i].x0>10).sort((a,b)=>a[0]-b[0]).slice(0,cap).map(x=>x[1]);
     for(let k=0;k<idx.length;k++){const i=idx[k];onStage(`🔬 ${label}: noaniq kataklar qayta o'qilmoqda (${k+1}/${idx.length})`,p0+k/idx.length*.04);
-      for(const z of [1,1.7]){const cand=await one1(cells[i],z);if(cand&&score(cand)>score(list[i])+3)list[i]=cand;if(avg(list[i])>=80&&good(list[i]))break}}};
+      const vs=cells[i].tight?[{...cells[i],...cells[i].tight},cells[i]]:[cells[i]];rd:for(const z of [1,1.7])for(const cl of vs){const cand=await one1(cl,z,W2);if(cand&&score(cand)>score(list[i])+3)list[i]=cand;if(avg(list[i])>=85&&good(list[i]))break rd}}};
   await wk.setParameters({tessedit_pageseg_mode:'6'});
   const enCells=grid.rows.map(r=>mk(r,0)),trCells=grid.rows.map(r=>mk(r,1));
   await redo(en,enCells,'Inglizcha',.9);await redo(tr,trCells,'Tarjima',.94);
+  if(ru&&ruC)try{const wr=await getOCR2('rus');await wr.setParameters({tessedit_pageseg_mode:'6'});await redo(ru,grid.rows.map(mkRu),'Ruscha',.97,wr,15)}catch(e){}
+  // Katak chetidagi chiziq/qo'shni katak qoldiqlarini tozalash: harf kattaligi mos kelmaydigan, unlilardan iborat yoki chetdagi ishonchsiz qisqa "so'zlar"
+  {const all=[...tr,...(ru||[])].flatMap(c=>c.words).filter(w=>w.confidence>80&&(w.text.match(/\p{L}/gu)||[]).length>=3),
+     up=all.length>=8&&all.filter(w=>w.text===w.text.toUpperCase()).length>=all.length*.7,
+     vow=t=>{const L=(t.match(/\p{L}/gu)||[]);return L.length>=3&&L.filter(c=>/[aeiouаеёиоуыэюя]/i.test(c)).length/L.length>=.7},
+     bad=w=>{const t=w.text||'',L=t.replace(/[^\p{L}]/gu,'');return !L||vow(t)||(up&&w.confidence<40&&L.length<=5&&L!==L.toUpperCase())};
+    const fix=c=>{if(!c||!c.words.length)return c;let ws=c.words.filter(w=>!bad(w));if(!ws.length)return c;const edge=w=>{const n=w.text.replace(/[^\p{L}]/gu,'').length;return w.confidence<40&&n<=4};
+      while(ws.length>1&&edge(ws[0]))ws.shift();while(ws.length>1&&edge(ws[ws.length-1]))ws.pop();
+      return{text:ws.map(w=>w.text).join(' ').trim(),conf:ws.length?Math.min(...ws.map(w=>w.confidence)):0,words:ws}};
+    tr=tr.map(fix);if(ru)ru=ru.map(fix)}
   ocrLog=ocrLog2=null;const rows=[];
   grid.rows.forEach((r,i)=>{const L=en[i].text.replace(/^[\s|]*\d{1,3}\s*[.,)]?\s*/,'');const {en:e,pos}=cleanEn(L);const t=tr[i].text;
-    if(HEAD.test(e)||HEAD.test(norm(t)))return;if(!e||e.length<2){if(t&&rows.length){rows[rows.length-1].tr+=' '+t}return}
-    rows.push({en:e,pos:pos||(e.includes(' ')&&!/(the|a)$/.test(e)?'phrase':''),tr:t,conf:Math.min(en[i].conf||0,tr[i].conf||100)})});
+    if(HEAD.test(e)||HEAD.test(norm(t))){if(rows.length<=2)rows.length=0;return}if(e&&!rows.length&&!t.trim()&&(en[i].conf||0)<60)return;if(!e||e.length<2){if(t&&rows.length){rows[rows.length-1].tr+=' '+t;if(ru&&ru[i]&&ru[i].text)rows[rows.length-1].ru+=' '+ru[i].text}return}
+    rows.push({en:e,pos:pos||(e.includes(' ')&&!/(the|a)$/.test(e)?'phrase':''),tr:t,ru:ru&&ru[i]?ru[i].text:'',conf:Math.min(en[i].conf||0,tr[i].conf||100)})});
   // Jadval ustidagi sarlavha (masalan "UNIT 2. MENTAL AND PHYSICAL DEVELOPMENT") — to'plam nomi uchun
   let title='';try{const xm=(grid.en.xa+grid.tr.xb)/2,top=Math.min(...grid.rows.map(r=>r.T.f(xm)));if(top>H*.04){const y0=Math.max(0,Math.round(top-H*.2)),h=Math.round(top-y0-4);
     const c=document.createElement('canvas');c.width=W;c.height=h;const cx=c.getContext('2d'),id=cx.createImageData(W,h);for(let y=0;y<h;y++)for(let x=0;x<W;x++){const v=G[(y0+y)*W+x],j=(y*W+x)*4;id.data[j]=id.data[j+1]=id.data[j+2]=v;id.data[j+3]=255}cx.putImageData(id,0,0);
@@ -826,14 +855,24 @@ let ocrWorker2=null,ocrLangs2='',ocrLog2=null;
 async function getOCR2(langs){await loadScript(TESS);if(ocrWorker2&&ocrLangs2===langs)return ocrWorker2;if(ocrWorker2)try{await ocrWorker2.terminate()}catch(e){}
   ocrWorker2=await Tesseract.createWorker(langs,1,{logger:m=>ocrLog2&&ocrLog2(m)});ocrLangs2=langs;return ocrWorker2}
 /* Natijani nomzodlar ro'yxatiga aylantirish */
-function toCands(rows){const seen=new Set(),key=r=>r.en+'|'+(r.pos||'');return rows.filter(r=>r.en&&!STOP.has(r.en)&&!seen.has(key(r))&&seen.add(key(r))).map(r=>{const t=cleanTr(r.tr);const {uz,ru}=splitLangs(t);return{en:r.en,pos:r.pos||'',uz,ru,conf:Math.round(r.conf??90)}})}
+function toCands(rows){const seen=new Set(),key=r=>r.en+'|'+(r.pos||'');return rows.filter(r=>r.en&&!STOP.has(r.en)&&!seen.has(key(r))&&seen.add(key(r))).map(r=>{const t=cleanTr(r.tr);const {uz,ru}=splitLangs(t);const r2=r.ru?cleanTr(r.ru).replace(/[a-z]+/g,m=>m.length<3?'':m).replace(/\s+/g,' ').trim():'';return{en:r.en,pos:r.pos||'',uz,ru:[ru,r2].filter(Boolean).join(', '),conf:Math.round(r.conf??90)}})}
 /* Asosiy kirish: avval jadval kataklari usuli, bo'lmasa so'z koordinatalari, bo'lmasa oddiy qatorlar */
 /* Xira rasm uchun: kontrastni cho'zish + "unsharp mask" (harf chetlarini aniqlashtirish) */
 function sharpen(g,w,h){let lo=255,hi=0;for(let i=0;i<g.length;i+=7){if(g[i]<lo)lo=g[i];if(g[i]>hi)hi=g[i]}const k=255/Math.max(40,hi-lo),o=new Uint8ClampedArray(g.length),R=3;
   const tmp=new Float32Array(g.length);for(let y=0;y<h;y++){let s=0;for(let x=-R;x<w;x++){if(x+R<w)s+=g[y*w+x+R];if(x-R-1>=0)s-=g[y*w+x-R-1];if(x>=0)tmp[y*w+x]=s/(2*R+1)}}
   for(let x=0;x<w;x++){let s=0;for(let y=-R;y<h;y++){if(y+R<h)s+=tmp[(y+R)*w+x];if(y-R-1>=0)s-=tmp[(y-R-1)*w+x];if(y>=0){const i=y*w+x,b=s/(2*R+1);o[i]=((g[i]+(g[i]-b)*.9)-lo)*k}}}return o}
+/* Rasm yon tomonga (90°/180°) aylangan bo'lsa — avtomatik to'g'rilash. Markazdagi bo'lak 0/90/270/180 gradusda o'qib ko'riladi */
+function rotImg(img,k){const w=img.width,h=img.height,c=document.createElement('canvas');c.width=k%2?h:w;c.height=k%2?w:h;const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(k*Math.PI/2);x.drawImage(img,-w/2,-h/2);return c}
+async function autoOrient(img,onStage){const S0=Math.min(img.width,img.height)*.55,sz=Math.min(1100,S0),k0=sz/S0;const c=document.createElement('canvas');c.width=c.height=Math.round(sz);
+  const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.imageSmoothingQuality='high';cx.drawImage(img,(img.width-S0)/2,(img.height-S0)/2,S0,S0,0,0,c.width,c.height);
+  const wk=await getOCR('eng');await wk.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  const score=async k=>{const d=(await wk.recognize(k?rotImg(c,k):c)).data;return wordsOf(d).filter(w=>w.confidence>=55&&/^[A-Za-z'’-]{3,}[.,;:]?$/.test(w.text||'')).reduce((a,w)=>a+w.confidence*Math.min(8,w.text.length),0)};
+  onStage("🧭 Rasm yo'nalishi tekshirilmoqda...",.1);const sc={0:await score(0)};
+  if(sc[0]<6000)for(const k of [1,3,2]){sc[k]=await score(k);if(sc[k]>9000&&sc[k]>sc[0]*3)break}
+  const best=+Object.keys(sc).sort((a,b)=>sc[b]-sc[a])[0];if(!best||sc[best]<sc[0]*1.6+500)return{img,rot:0};
+  onStage(`🔄 Rasm ${best===2?180:90}° ga burilgan ekan — to'g'rilandi`,.11);return{img:rotImg(img,best),rot:best*90}}
 async function ocrFile(file,onStage){onStage("🧪 Rasm tayyorlanmoqda: kattalashtirish, tekislash, soyani tozalash...",.05);
-  const img=await loadBitmap(file);const big=Math.max(img.width,img.height);const sc=Math.max(.5,Math.min(3,3000/big));
+  let img=await loadBitmap(file);onStage("🛰️ Matn tanib olish moduli yuklanmoqda (birinchi marta ~20 soniya)...",.08);try{img=(await autoOrient(img,onStage)).img}catch(e){console.warn('orient',e)}const big=Math.max(img.width,img.height);const sc=Math.max(.5,Math.min(3,3000/big));
   const ss=Math.min(1,900/big),sw=Math.round(img.width*ss),sh=Math.round(img.height*ss);const angle=estimateSkew(grayOf(img,sw,sh),sw,sh);
   onStage("🛰️ Matn tanib olish moduli yuklanmoqda (birinchi marta ~20 soniya)...",.12);
   let gr=null;try{gr=await ocrGrid(img,sc,angle,onStage);const mc=gr?gr.rows.reduce((a,r)=>a+r.conf,0)/gr.rows.length:0;if(gr&&gr.rows.length>=3&&mc>=45)return{cands:toCands(gr.rows),mode:'grid',angle,title:gr.title}}catch(e){console.warn('grid',e)}
