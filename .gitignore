@@ -1,2 +1,6 @@
 start.bat
 test-ocr/
+maxfiy kalitlar/
+*.env
+.env
+_kinotest/
