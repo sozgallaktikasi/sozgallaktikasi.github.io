@@ -910,7 +910,7 @@ function toast(m,ms=2600){const t=document.createElement('div');t.className='toa
    KO'RINISHLAR (VIEWS)
    ========================================================= */
 let cur='home',charts=[];
-function go(v){if(v!=='words'&&typeof sel!=='undefined'){selMode=false;sel.clear()}cur=v;stopListen();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));charts.forEach(c=>c.destroy());charts=[];$('#view').innerHTML=VIEWS[v]();window.scrollTo({top:0,behavior:'smooth'});AFTER[v]&&AFTER[v]();}
+function go(v){setTimeout(()=>typeof ocrChip==='function'&&ocrChip(),0);if(v!=='words'&&typeof sel!=='undefined'){selMode=false;sel.clear()}cur=v;stopListen();$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));charts.forEach(c=>c.destroy());charts=[];$('#view').innerHTML=VIEWS[v]();window.scrollTo({top:0,behavior:'smooth'});AFTER[v]&&AFTER[v]();}
 $$('#nav button').forEach(b=>b.onclick=()=>{sfx.tap();go(b.dataset.v)});
 function hdr(){$('#hStreak').textContent=S.profile.streak;$('#hXp').textContent=S.profile.xp;$('#hCoins').textContent=S.profile.coins;const u=S.notifs.filter(n=>!n.r).length;const b=$('#hBadge');b.style.display=u?'grid':'none';b.textContent=u>9?'9+':u}
 
@@ -977,19 +977,38 @@ VIEWS.add=()=>`<section class="glass sec"><h3>➕ So'z qo'shish</h3>
  ${addTab==='text'?`<textarea id="tIn" rows="8" placeholder="Har qatorga bitta so'z:\napple - olma\nbrave - jasur\nknowledge"></textarea><div class="row" style="margin-top:10px"><button class="btn" onclick="textCands()">📋 Ajratib olish</button></div><div id="tBox" style="margin-top:14px"></div>`:''}
  </section>
  <section class="glass sec"><h3>💡 Maslahat</h3><div class="mut small">Kuniga 5–10 ta yangi so'z qo'shish va ularni har kuni takrorlash — oyiga 200+ so'z degani. Ko'p qo'shib, kam takrorlashdan ko'ra oz qo'shib, ko'p takrorlash samaraliroq.</div></section>`;
-AFTER.add=()=>{const e=$('#mEn');if(e){e.focus();e.onkeydown=k=>{if(k.key==='Enter')manualAdd()}}};
+AFTER.add=()=>{ocrUI();const e=$('#mEn');if(e){e.focus();e.onkeydown=k=>{if(k.key==='Enter')manualAdd()}}};
 $('#imgIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';ocrFiles(fs)};
 $('#galIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';ocrFiles(fs)};
 document.addEventListener('dragover',e=>{if(cur==='add')e.preventDefault()});document.addEventListener('drop',e=>{if(cur!=='add')return;e.preventDefault();const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(fs.length)ocrFiles(fs)});
-async function ocrFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|bmp)$/i.test(f.name));if(!files.length)return;if(cur!=='add'||addTab!=='photo'){addTab='photo';go('add')}
-  const box=$('#ocrBox'),n=files.length;box.innerHTML=`<div class="ocr-stage"><img id="ocrImg"><div style="flex:1"><b id="ocrSt">🛰️ Boshlanmoqda...</b><div class="prog" style="margin-top:8px"><i id="ocrP"></i></div><div class="mut small" style="margin-top:6px">${n>1?`<b>${n} ta rasm</b> navbat bilan o'qiladi. `:''}Jadval chiziqlari topiladi, kataklar to'g'rilanib o'qiladi, so'ng AI xatolarni tuzatadi.</div></div></div>`;
-  box.scrollIntoView({behavior:'smooth',block:'center'});const t0=Date.now();let all=[],title='',modes=new Set(),aiUsed=false;
-  for(let k=0;k<n;k++){const f=files[k];$('#ocrImg').src=URL.createObjectURL(f);const pre=n>1?`[${k+1}/${n}] `:'';
-    try{const r=await ocrFile(f,(msg,p)=>{const st=$('#ocrSt'),pr=$('#ocrP');if(st)st.textContent=pre+msg;if(pr&&p!=null)pr.style.width=Math.round((k+p)/n*100)+'%'});
+/* Rasm o'qish fonda ishlaydi: boshqa bo'limga o'tilsa ham to'xtamaydi, qaytilganda holati/natijasi ko'rsatiladi */
+let ocrJob=null,ocrLock=null;
+const ocrStageHTML=j=>`<div class="ocr-stage"><img id="ocrImg" src="${j.img||''}"><div style="flex:1"><b id="ocrSt">${esc(j.msg)}</b><div class="prog" style="margin-top:8px"><i id="ocrP" style="width:${j.pct}%"></i></div><div class="mut small" style="margin-top:6px">${j.n>1?`<b>${j.n} ta rasm</b> navbat bilan o'qiladi. `:''}Jadval chiziqlari topiladi, kataklar to'g'rilanib o'qiladi, so'ng AI imlo va tarjimalarni tekshiradi. <b>Boshqa bo'limlarga bemalol o'tishingiz mumkin</b> — o'qish davom etadi.</div></div></div>`;
+function ocrChip(){let c=$('#ocrChip');const j=ocrJob,show=j&&(j.running||(j.ready&&!j.seen))&&!(cur==='add'&&addTab==='photo');
+  if(!show){c&&c.remove();return}if(!c){c=document.createElement('button');c.id='ocrChip';c.style.cssText='position:fixed;right:12px;bottom:88px;z-index:40;padding:10px 14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,#7c5cff,#06b6d4);color:#fff;font-weight:800;box-shadow:var(--sh);cursor:pointer';
+    c.onclick=()=>{addTab='photo';go('add')};document.body.appendChild(c)}
+  c.textContent=j.running?`📸 O'qilmoqda… ${j.pct}%`:`✅ ${cands.length} ta so'z tayyor — ko'rish`}
+function ocrUI(){const j=ocrJob;if(!j)return;ocrChip();if(cur!=='add'||addTab!=='photo')return;const box=$('#ocrBox');if(!box)return;
+  if(j.running){if(!$('#ocrSt'))box.innerHTML=ocrStageHTML(j);else{$('#ocrSt').textContent=j.msg;$('#ocrP').style.width=j.pct+'%';if(j.img&&$('#ocrImg').getAttribute('src')!==j.img)$('#ocrImg').src=j.img}return}
+  if(j.ready&&!j.seen){j.seen=1;afterCands(box,j.note);return}
+  if(j.ready&&!j.added&&!box.querySelector('.cand'))renderCands(box,j.note);
+  if(j.empty&&!box.innerHTML)box.innerHTML=`<div class="mut">${esc(j.msg)}</div>`}
+async function ocrFiles(files){files=files.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|bmp)$/i.test(f.name));if(!files.length)return;
+  if(ocrJob&&ocrJob.running)return toast("⏳ Oldingi rasmlar hali o'qilmoqda — tugashini kuting");
+  if(cur!=='add'||addTab!=='photo'){addTab='photo';go('add')}
+  const n=files.length,j=ocrJob={running:true,n,pct:0,msg:'🛰️ Boshlanmoqda...',img:''};ocrUI();$('#ocrBox')?.scrollIntoView({behavior:'smooth',block:'center'});
+  try{ocrLock=await navigator.wakeLock?.request('screen')}catch(e){}
+  const t0=Date.now();let all=[],title='',modes=new Set(),aiUsed=false;
+  for(let k=0;k<n;k++){const f=files[k];if(j.img)URL.revokeObjectURL(j.img);j.img=URL.createObjectURL(f);const pre=n>1?`[${k+1}/${n}] `:'';j.msg=pre+'🛰️ Boshlanmoqda...';ocrUI();
+    try{const r=await ocrFile(f,(msg,p)=>{j.msg=pre+msg;if(p!=null)j.pct=Math.round((k+p)/n*100);ocrUI()});
       modes.add(r.mode);if(r.ai)aiUsed=true;if(!title&&r.title)title=r.title;r.cands.forEach(c=>{const o=all.find(x=>x.en===c.en&&(x.pos||"")===(c.pos||""));if(!o)all.push(c);else if(!o.uz&&c.uz)Object.assign(o,c)})}
     catch(err){console.error(err);toast(`❌ ${k+1}-rasm o'qilmadi: ${err}`)}}
-  cands=all;ocrTitle=title;if(!cands.length){$('#ocrSt').textContent="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";return}
-  await afterCands(box,`📸 ${n>1?n+' ta rasm, ':''}${Math.round((Date.now()-t0)/1000)} soniyada o'qildi · usul: ${[...modes].map(m=>({grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[m])).join(', ')}${aiUsed?' · 🤖 AI tuzatdi':''}`)}
+  try{ocrLock&&ocrLock.release()}catch(e){}ocrLock=null;j.running=false;j.pct=100;
+  cands=all;ocrTitle=title;
+  if(!cands.length){j.empty=1;j.msg="😕 So'z topilmadi. Rasmni yorug'roq joyda, to'g'ri burchakda qayta oling.";const st=$('#ocrSt');if(st&&cur==='add')st.textContent=j.msg;else toast(j.msg,4000);ocrChip();return}
+  j.note=`📸 ${n>1?n+' ta rasm, ':''}${Math.round((Date.now()-t0)/1000)} soniyada o'qildi · usul: ${[...modes].map(m=>({grid:'jadval kataklari',columns:"so'z ustunlari",lines:'qatorlar'}[m])).join(', ')}${aiUsed?' · 🤖 AI tekshirdi':''}`;j.ready=true;
+  if(!(cur==='add'&&addTab==='photo')){sfx.ok();toast(`📸 ${cands.length} ta so'z o'qildi! Ko'rish uchun pastdagi tugmani bosing`,4000);notify('📸',`${cands.length} ta so'z o'qildi`,"Qo'shish → Rasmdan bo'limida tekshirib, qo'shing.")}
+  ocrUI()}
 async function afterCands(box,note){useRu=false;const nRu=cands.filter(c=>c.ru).length;
   if(nRu){const ex=cands.find(c=>c.ru);useRu=(await ask('🇷🇺',"Ruscha tarjimalar ham bor!",`Ro'yxatda <b>${nRu} ta</b> so'zning ruscha tarjimasi topildi (masalan: <b>${esc(ex.en)}</b> — ${esc(ex.ru)}).<br>Ularni ham kartochkalarga qo'shaymi?`,[["✅ Ha, qo'sh",'gr'],["❌ Yo'q, faqat o'zbekcha",'ghost']]))===0}
   renderCands(box,note)}
@@ -1004,7 +1023,7 @@ async function addCands(){const rows=$$('.cand').filter(r=>r.querySelector('inpu
     const had=!!uz.value.trim();const a=await analyze(en.value,uz.value.trim());a.pos=c.pos||'';a.ru=ru?ru.value.trim():'';a.unit=($('#cUnit')?.value||'').trim();if(a.fixed){fixed++;en.value=a.en}const ws=addWord(a);added.push(...ws);if(!had||!c.ai)chk.push(...ws);
     info.innerHTML=ws.length?`${lvlTag(a.level)} ${a.fixed?`<span class="fix">✏️ ${esc(a.orig)}→${esc(a.en)}</span>`:'✅'}${ws.length>1?` <b>${ws.length} ma'no</b>`:''}`:'⚠️ bor';n+=ws.length;if(!uz.value&&a.uz)uz.value=a.uz;done++;$('#cP').style.width=done/rows.length*100+'%'});
   for(let i=0;i<work.length;i+=3)await Promise.all(work.slice(i,i+3).map(f=>f()));
-  save();sfx.win();if(n)confetti(80);toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false;
+  save();sfx.win();if(n)confetti(80);if(ocrJob&&cands.length)ocrJob.added=1;toast(`🚀 ${n} ta so'z qo'shildi${fixed?`, ${fixed} tasining imlosi tuzatildi`:''}!`);if(n)notify('📸',`${n} ta yangi so'z qo'shildi`,"Ular darhol takrorlash navbatiga qo'yildi.");$('#cAdd').disabled=false;
   if(chk.length&&typeof aiFixWords==='function')aiFixWords(chk);if(added.length&&typeof offerLearnNew==='function')offerLearnNew(added)}
 async function manualAdd(){const en=$('#mEn').value.trim();if(!en)return;$('#mBtn').disabled=true;$('#mRes').innerHTML='<div class="mut">🔍 Tahlil qilinmoqda...</div>';
   const had=!!$('#mUz').value.trim();const a=await analyze(en,$('#mUz').value.trim());a.ru=($('#mRu').value||'').trim();const ws=addWord(a),w=ws[0];$('#mBtn').disabled=false;if(w&&typeof aiFixWords==='function')aiFixWords(ws,had);
