@@ -199,8 +199,8 @@ function chatTargets(lv){const L=lvI(lv);
   const sc=w=>s2(w).interval+(w.st.spk||0)*4+Math.abs(lvI(w.level)-L)*1.5+Math.random()*3;
   const ws=[...fq,...P.sort((a,b)=>sc(a)-sc(b))].slice(0,8);if(!ws.length)return{sys:'',ws:[]};
   return{ws,sys:`
-TARGET WORDS the student has learned and must start USING in speech: ${ws.map(w=>`${w.en} (${w.level}, "${w.uz}")`).join('; ')}.
-Steer the conversation naturally into situations where the student will NEED these words: each new question should create a natural chance to use one of them (rotate through the list, stay in role). Never say a target word yourself and never list them — the student must recall them.
+Background info — words the student has learned (do NOT build the conversation around them): ${ws.map(w=>`${w.en} (${w.level}, "${w.uz}")`).join('; ')}.
+The SPEAKING PRACTICE ITSELF comes first: keep a natural, interesting, real conversation on the scene's topic, follow what the student says and help them speak more. Do NOT steer every question towards these words and do NOT fish for a specific word. Only occasionally (at most about one question in four), and only when it fits the current topic naturally, you may ask something where one of these words could be useful. Never say these words yourself and never list them.
 Also add to the JSON: "used":[target words the student used correctly in the LAST message], "missed":[at most ONE item {"word":"target word","instead":"the word or phrase the student actually used instead","instead_level":"CEFR level of that word/phrase","example":"the student's sentence rewritten naturally with the target word"} — ONLY when the student's last message expressed a meaning where a target word fits naturally and precisely but they used another word; otherwise []].`}}
 function chatPre(text){const c=chat;if(!c||!c.pend||text.split(/\s+/).length>6)return false;
   const t=text.toLowerCase();let k=null;
@@ -226,6 +226,8 @@ function chatPost(r,text){const c=chat;if(!c||!c.tw||!c.tw.length)return;const L
   const lw=lvI(w.level);let lu=lvI(m.instead_level);if(lu<0)lu=lvI(guessLevel(inst));
   /* Yodlangan so'z o'quvchi ishlatgan so'zdan yuqori darajada bo'lmasa — so'ramaymiz (masalan, C1 biladi, B1 ni tashlab ketgan) */
   if(lw<0||lu<0||lw<=lu)return;
+  /* Suhbatni bo'lmaslik uchun: bitta suhbatda ko'pi bilan 2 marta, oralarida kamida 3 ta gap */
+  if(c.asked.size>=2||(c.lastAsk!=null&&c.turn-c.lastAsk<3))return;c.lastAsk=c.turn;
   c.asked.add(w.id);const el=document.createElement('div');el.className='askw';
   el.innerHTML=`🧠 Siz <b>«${esc(w.en)}»</b> ${lvlTag(w.level)} so'zini yodlagansiz (${esc(w.uz)}), lekin <b>«${esc(inst)}»</b> ${lvlTag(LEVELS[lu])} dedingiz.<br><i>Why didn't you use “${esc(w.en)}” here?</i> <span class="mut small">— Nega bu yerda uni ishlatmadingiz?</span>
     ${m.example?`<div class="ex small" title="Tinglash">✨ 🔊 <i>${esc(m.example)}</i></div>`:''}
