@@ -138,12 +138,12 @@ function mRun(m){let started=false;m.cur=null;
   const more=()=>{const first=!started;started=true;
     if(first){if(m.phase==='learn')return[...(m.g>0?[{mode:'note',html:`<div style="font-size:54px">🚀</div><h2 class="fred">Davom etamiz!</h2>${pmapHTML(m,m.g)}<p class="mut">Oldingi safar <b>${m.g}</b> ta sayyora zabt etildi. Avval ularni bir eslab olamiz.</p>`,btn:'▶ Uchdik'},...mWarm(m)]:[]),...mGroupItems(m,m.g)]}
     else{mCloseBlock(m);
-      if(m.phase==='learn'){(m.gt=m.gt||{})[m.g]=Date.now();m.g++;save();const n=mGroups(m).length;
+      if(m.phase==='learn'){(m.gt=m.gt||{})[m.g]=Date.now();(mGroups(m)[m.g]||[]).forEach(id=>{const w=mW(id);if(w)w.ms=Date.now()});m.g++;save();const n=mGroups(m).length;
         if(m.g<n){const hd=`<div style="font-size:48px">⭐</div><h2 class="fred">${m.g}-sayyora zabt etildi!</h2>${pmapHTML(m,m.g)}<p class="mut">Keyingi sayyorada yana ${mGroups(m)[m.g].length} ta so'z. Oldingi so'zlar ham yo'l-yo'lakay qayta so'raladi.</p>`;
           const hard=m.g%3===0&&m.hard.length>=2?mHardItems(m):null;return[...(hard||[]),...boundary(hd),...mGroupItems(m,m.g)]}
         m.phase='hard';m.hl=0;save()}}
     if(m.phase==='hard'){const rt=mDueRt(m)||[];if(m.hl<3&&m.hard.length>=2){m.hl++;const h=mHardItems(m);if(h){save();return rt.concat(h)}}m.phase='skill';save();return rt.concat(mSkillItems(m))}
-    if(m.phase==='skill'){if(first)return mSkillItems(m);m.phase='done';mRetest(m.ids);save();return null}
+    if(m.phase==='skill'){if(first)return mSkillItems(m);m.ids.forEach(id=>{const w=mW(id);if(w&&!w.ms)w.ms=Date.now()});m.phase='done';mRetest(m.ids);save();return null}
     return null};
   const onRes=(it,good)=>{if(!it.w)return;const id=it.w.id;m.m[id]=Math.max(0,Math.min(6,(m.m[id]||0)+(good?1:-1)));
     if(!good){m.miss[id]=(m.miss[id]||0)+1;if(!m.hard.includes(id))m.hard.push(id)}
@@ -171,7 +171,7 @@ async function mStart(ws){
       if(src.length<2)return toast(P.length<4?"Kamida 4 ta tarjimali so'z kerak. Avval so'z qo'shing!":"Yangi so'z yo'q 🎉 Rasmdan yoki qo'lda yangi so'z qo'shing");}
     let n=src.length;if(n>12){const opts=[12,24,n].filter((x,i,a)=>x<=n&&a.indexOf(x)===i);const k=await ask('🎯',"Nechta so'z o'rganamiz?",`${title==="Qiyin so'zlar"?"Yangi so'z yo'q — <b>qiyin so'zlarni</b> mukammal qilamiz.":`<b>${n} ta</b> hali o'rganilmagan so'z bor.`} So'zlar 4 tadan bo'linadi; har 4 tasi bitta sayyora. Istalgan payt to'xtab, keyin davom etishingiz mumkin.`,opts.map((x,i)=>[x===n&&i?`Hammasi (${x})`:`${x} ta`,i?'ghost':'gr']));if(k<0||k==null||!opts[k])return;n=opts[k]}
     ws=src.slice(0,n);S._mTitle=title}
-  if(ws.length<2)return toast("Kamida 2 ta tarjimali so'z kerak");
+  if(!ws.length)return toast("Yodlanmagan so'z yo'q 🎉");
   S.mset={ids:ws.map(w=>w.id),g:0,m:{},miss:{},hard:[],st:{},t0:Date.now(),phase:'learn',title:S._mTitle||(ws[0].unit||"Yangi so'zlar")};delete S._mTitle;save();mRun(S.mset)}
 
 /* ---------- ⏰ 30 daqiqalik sinov ---------- */
@@ -187,13 +187,36 @@ setInterval(()=>{const R=S.retest;if(!R||R.nt||R.at>Date.now())return;R.nt=1;sav
   notify('⏰',"30 daqiqalik sinov vaqti!",`${R.ids.length} ta so'zni xotiradan eslash vaqti keldi — 2-3 daqiqa.`,true);toast("⏰ 30 daqiqalik sinov tayyor — Bosh sahifada «Boshlash»ni bosing",5000);if(cur==='home'&&!$('#ov').classList.contains('on'))go('home')},20000);
 
 /* ---------- Bosh sahifa kartasi ---------- */
-function masterHTML(){const R=S.retest,a=mAlive(),nw=pool0().filter(w=>w.uz&&!w.st.seen).length;let h='';
+/* ---------- 📚 Lug'atdagi hali to'liq yodlanmagan so'zlar ---------- */
+/* So'z "yodlangan" hisoblanadi: mukammal yodlashda guruhi o'tilgan YOKI ikki tomondan ham kamida bir marta xotiradan topilgan */
+const mPending=w=>!!w.uz&&!w.ms&&(w.srs.reps<1||s2(w).reps<1);
+const mDay0=()=>{const d=new Date();d.setHours(0,0,0,0);return+d};
+function mPendList(){const t=mDay0();return S.words.filter(mPending).sort((a,b)=>((b.added||0)>=t)-((a.added||0)>=t)||(a.added||0)-(b.added||0))}
+/* Bitta tugma: tugallanmagan to'plam bo'lsa — davom (yangi qo'shilganlar oxiriga qo'shiladi), bo'lmasa — barcha yodlanmaganlar */
+function mGo(){const P=mPendList(),a=mAlive();
+  if(a){const add=P.filter(w=>!a.ids.includes(w.id)).map(w=>w.id);if(add.length){a.ids.push(...add);a.phase='learn'}save();return mRun(a)}
+  if(!P.length)return mStart();
+  S._mTitle="Lug'atdagi yodlanmagan so'zlar";return mStart(P)}
+function masterHTML(){const R=S.retest,a=mAlive(),P=mPendList(),t=mDay0(),td=P.filter(w=>(w.added||0)>=t).length;let h='';
   if(R&&R.ids.length){const left=R.at-Date.now();h+=left<=0?`<section class="mcard rt row" style="justify-content:space-between"><div><h3 style="margin:0">⏰ 30 daqiqalik sinov tayyor!</h3><div class="mut small">${R.ids.length} ta yangi so'zni xotiradan eslaymiz — shunda ular uzoq xotiraga o'tadi.</div></div><button class="btn pk" onclick="gRetest()">▶ Boshlash</button></section>`
     :`<section class="mcard rt"><b>⏳ Nazorat sinovi ${Math.ceil(left/60e3)} daqiqadan keyin</b> <span class="mut small">· ${R.ids.length} ta so'z. Vaqti kelganda eslataman.</span></section>`}
-  if(a){const n=mGroups(a).length;h+=`<section class="mcard row" style="justify-content:space-between"><div><h3 style="margin:0">🎯 ${esc(a.title||'Mukammal yodlash')}</h3><div class="mut small">${a.ids.length} ta so'z · ${Math.min(a.g,n)}/${n} sayyora${a.hard.length?` · 🔥 ${a.hard.length} ta qiyin`:''}</div></div><button class="btn gr" onclick="mRun(S.mset)">▶ Davom</button></section>`}
-  else if(nw>=2)h+=`<section class="mcard row" style="justify-content:space-between"><div><h3 style="margin:0">🎯 Yangi so'zlarni mukammal yodlash</h3><div class="mut small"><b>${nw} ta</b> yangi so'z · 4 tadan hikoya ichida, takror bilan</div></div><button class="btn gr" onclick="mStart()">▶ Boshlash</button></section>`;
+  if(P.length||a){const n=a?mGroups(a).length:0;
+    h+=`<section class="mcard" style="border-width:2px"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div style="flex:1;min-width:200px">
+      <h3 style="margin:0">📚 Lug'atingizda <b style="color:#fbbf24;font-size:22px">${P.length}</b> ta so'z hali to'liq yodlanmagan</h3>
+      <div class="mut small" style="margin-top:4px">${td?`🆕 Bugun qo'shilgan: <b>${td}</b> ta · `:''}Ular 100% yodlanmaguncha har safar shu yerdan boshlaymiz.${a?`<br>🎯 Joriy to'plam: ${Math.min(a.g,n)}/${n} sayyora o'tildi${a.hard.length?` · 🔥 ${a.hard.length} ta qiyin`:''}`:''}</div>
+      <div class="mut small" style="margin-top:6px">${P.slice(0,10).map(w=>`<span class="chip" style="display:inline-block;margin:2px">${esc(w.en)}</span>`).join('')}${P.length>10?` +${P.length-10}`:''}</div></div>
+      <button class="btn gr" style="font-size:17px" onclick="mGo()">▶ ${a&&a.g?'Davom etish':'Hozir yodlash'}</button></div></section>`}
   return h}
+/* Ilova ochilganda (yoki 20+ daqiqadan keyin qaytilganda) birinchi navbatda shu so'raladi */
+let mNagT=0;
+async function mNag(){if(Date.now()-mNagT<20*60e3||document.hidden||$('#ov').classList.contains('on')||document.querySelector('.ask-bg'))return;
+  const R=S.retest,rDue=R&&R.ids.length&&R.at<=Date.now(),P=mPendList();if(!rDue&&!P.length)return;mNagT=Date.now();
+  if(rDue){const k=await ask('⏰',"30 daqiqalik sinov vaqti!",`<b>${R.ids.length} ta</b> yaqinda o'rgangan so'zingizni xotiradan tekshiramiz — 2-3 daqiqa.`,[['▶ Boshlash','gr'],['Keyinroq','ghost']]);if(k===0)return gRetest()}
+  if(!P.length)return;const td=P.filter(w=>(w.added||0)>=mDay0()).length,a=mAlive();
+  const k=await ask('📚',"Avval so'zlaringizni yodlaymiz",`Lug'atingizda <b>${P.length} ta</b> so'z hali to'liq yodlanmagan${td?` (bugun qo'shilgan: <b>${td}</b>)`:''}.${a&&a.g?" Oldingi safar to'xtagan joydan davom etamiz.":''}<br><span class="mut small">4 tadan, hikoya ichida, takror bilan. Istalgan payt to'xtab, keyin davom etish mumkin.</span>`,[['▶ Hozir yodlash','gr'],['Keyinroq','ghost']]);if(k===0)mGo()}
+setTimeout(()=>{if(cur==='home')mNag()},1800);
+let mHid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)mHid=Date.now();else if(mHid&&Date.now()-mHid>20*60e3){mNagT=0;setTimeout(mNag,800)}});
 
 (()=>{const old={...GAMES};Object.keys(GAMES).forEach(k=>delete GAMES[k]);
-  Object.assign(GAMES,{master:{e:'🎯',n:'Mukammal yodlash',d:"4 tadan guruhlab, hikoya ichida, takror va qiyin so'zlar testlari bilan",c:'#16a34a',run:()=>mStart()},
+  Object.assign(GAMES,{master:{e:'🎯',n:'Mukammal yodlash',d:"4 tadan guruhlab, hikoya ichida, takror va qiyin so'zlar testlari bilan",c:'#16a34a',run:()=>mGo()},
     retest:{e:'⏰',n:'30 daqiqalik sinov',d:"Yaqinda o'rganilgan so'zlarni xotiradan tekshirish",c:'#f59e0b',run:()=>gRetest(),hide:1}},old)})();

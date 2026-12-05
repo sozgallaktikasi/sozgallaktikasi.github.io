@@ -149,7 +149,7 @@ function lRun(q,{id='smart',title='🧠 Aqlli mashq',done,more,onRes,hudX}={}){i
   next()}
 
 /* ---------- O'yinlar ---------- */
-function gSmart(){const q=smartQueue(15);if(!q)return;if(q.free&&typeof mStart==='function'&&pool0().filter(w=>w.uz&&!w.st.seen).length>=2)return mStart();lRun(q,{id:'smart',title:q.free?"🧠 Aqlli mashq · erkin":"🧠 Aqlli mashq"})}
+function gSmart(){const q=smartQueue(15);if(!q)return;if(q.free&&typeof mGo==='function'&&mPendList().length)return mGo();lRun(q,{id:'smart',title:q.free?"🧠 Aqlli mashq · erkin":"🧠 Aqlli mashq"})}
 function gRecall(){const ws=pickDir('uz',10);if(!ws)return;lRun(ws.map(w=>({w,dir:'uz',mode:hasSR()&&s2(w).reps>=2&&Math.random()<.3?'say':'type'})),{id:'recall',title:"🇺🇿 O'zbekchadan eslash"})}
 function gUzWrite(){const ws=pickDir('en',10);if(!ws)return;lRun(ws.map(w=>({w,dir:'en',mode:'type'})),{id:'uzwrite',title:"✍️ Tarjimasini yozing"})}
 (()=>{const old={...GAMES};Object.keys(GAMES).forEach(k=>delete GAMES[k]);
@@ -159,7 +159,7 @@ function gUzWrite(){const ws=pickDir('en',10);if(!ws)return;lRun(ws.map(w=>({w,d
     uzwrite:{e:'✍️',n:'Tarjimasini yozing',d:"Inglizcha so'zning o'zbekchasini xotiradan yozing",c:'#e11d48',run:()=>gUzWrite()}},old)})();
 /* Yangi qo'shilgan so'zlarni darhol o'rganish taklifi */
 async function offerLearnNew(ws){ws=ws.filter(w=>w.uz);if(ws.length<2)return;await sleep(600);
-  if(typeof mStart==='function'){const k=await ask('🎯',"So'zlarni hozir mukammal yodlaymizmi?",`<b>${ws.length} ta</b> yangi so'z qo'shildi. 4 tadan guruhlab, har guruhni kichik hikoya ichida o'rgatamiz; har yangi guruhda oldingilar ham takrorlanadi. Qiyin so'zlarga alohida testlar, 30 daqiqadan keyin esa nazorat sinovi bo'ladi.`,[["▶ Ha, boshlaymiz",'gr'],['Keyinroq','ghost']]);if(k===0)mStart(ws);return}
+  if(typeof mStart==='function'){const k=await ask('🎯',"So'zlarni hozir mukammal yodlaymizmi?",`<b>${ws.length} ta</b> yangi so'z qo'shildi. 4 tadan guruhlab, har guruhni kichik hikoya ichida o'rgatamiz; har yangi guruhda oldingilar ham takrorlanadi. Qiyin so'zlarga alohida testlar, 30 daqiqadan keyin esa nazorat sinovi bo'ladi.`,[["▶ Ha, boshlaymiz",'gr'],['Keyinroq','ghost']]);if(k===0)mGo();return}
   const k=await ask('🚀',"So'zlarni hozir o'rganamizmi?",`<b>${ws.length} ta</b> yangi so'z qo'shildi. Qisqa mashq: har birini tanishtiraman, keyin ham 🇬🇧→🇺🇿, ham 🇺🇿→🇬🇧 so'rayman. Ertaga va keyingi kunlarda o'zim eslataman.`,[["▶ Ha, boshlaymiz",'gr'],['Keyinroq','ghost']]);if(k!==0)return;
   const W=shuffle(ws).slice(0,8);const q=[];W.forEach(w=>{q.push({w,mode:'intro'});q.push({w,dir:'en',mode:'mc'})});const q2=spread(q);W.forEach(w=>q2.push({w,dir:'uz',mode:'mc'}));lRun(q2,{id:'smart',title:"🆕 Yangi so'zlar"})}
 
